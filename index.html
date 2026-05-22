@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fzly's Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #080808;
+    --panel2: #0f0f0f;
+    --text: #ffffff;
+    --muted: #777777;
+    --border: #1a1a1a;
+    --white: #ffffff;
+    --grey: #aaaaaa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body.cursor-custom, body.cursor-custom * { cursor: none !important; }
+  body.cursor-cross, body.cursor-cross * { cursor: crosshair !important; }
+  body.cursor-arrow, body.cursor-arrow * { cursor: default !important; }
+  body.cursor-hidden, body.cursor-hidden * { cursor: none !important; }
+
+  body { background: #000000; color: var(--text); font-family: 'Rajdhani', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* CUSTOM CURSOR */
+  .cursor-dot { position: fixed; top: 0; left: 0; width: 8px; height: 8px; background: white; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 10px rgba(255,255,255,1), 0 0 20px rgba(255,255,255,0.5); }
+  .cursor-ring { position: fixed; top: 0; left: 0; width: 22px; height: 22px; border: 1.5px solid rgba(255,255,255,0.7); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.15s ease, height 0.15s ease; box-shadow: 0 0 8px rgba(255,255,255,0.3); }
+  .cursor-ring.hovering { width: 34px; height: 34px; border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+
+  /* CURSOR TRAIL */
+  .cursor-trail { position: fixed; pointer-events: none; z-index: 9997; border-radius: 50%; background: white; transform: translate(-50%,-50%); animation: trailFade 0.6s ease forwards; }
+  @keyframes trailFade { 0%{opacity:0.5;width:6px;height:6px} 100%{opacity:0;width:2px;height:2px} }
+
+  /* HERO GLOW */
+  .hero-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 700px; height: 300px; background: radial-gradient(ellipse, rgba(255,255,255,0.07) 0%, transparent 70%); pointer-events: none; animation: heroGlowPulse 4s ease-in-out infinite; z-index: 0; }
+  @keyframes heroGlowPulse { 0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)} }
+
+  /* CARD INNER GLOW */
+  .card::after { content:''; position:absolute; inset:0; border-radius:10px; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, transparent 70%); opacity:0; transition: opacity 0.4s ease; pointer-events:none; }
+  .card:hover::after { opacity:1; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.04) 0%, transparent 65%); }
+  .card:hover { border-color: rgba(255,255,255,0.25); box-shadow: 0 0 30px rgba(255,255,255,0.08), inset 0 0 30px rgba(255,255,255,0.02); transform: translateY(-3px); }
+
+  /* SECTION TITLE SWEEP */
+  .section-title { font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: 2px; margin-bottom: 0.4rem; text-transform: uppercase; position: relative; display: inline-block; }
+  .section-title::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background: linear-gradient(90deg, #fff, transparent); transition: width 0.8s ease; }
+  .reveal.visible .section-title::after { width: 100%; }
+
+  /* GLITCH LOADER */
+  .loader-logo { font-family: 'Orbitron', monospace; font-size: 3.5rem; font-weight: 900; color: #fff; margin-bottom: 0.5rem; animation: glitch 2s ease-in-out infinite; position: relative; }
+  @keyframes glitch {
+    0%,90%,100% { text-shadow: none; transform: none; }
+    92% { text-shadow: -3px 0 rgba(255,255,255,0.8), 3px 0 rgba(255,255,255,0.4); transform: skewX(-2deg); }
+    94% { text-shadow: 3px 0 rgba(255,255,255,0.8), -3px 0 rgba(255,255,255,0.4); transform: skewX(2deg); }
+    96% { text-shadow: -2px 0 rgba(255,255,255,0.9); transform: skewX(-1deg); }
+    98% { text-shadow: none; transform: none; }
+  }
+
+  /* CANVAS */
+  #snow, #stars, #sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  /* GRADIENTS */
+  .grad-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .grad-1 { position: absolute; top: -200px; left: -200px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%); animation: gFloat 10s ease-in-out infinite; }
+  .grad-2 { position: absolute; bottom: -200px; right: -200px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%); animation: gFloat 14s ease-in-out infinite reverse; }
+  .grad-3 { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); width: 800px; height: 300px; background: radial-gradient(ellipse, rgba(255,255,255,0.04) 0%, transparent 70%); animation: gFloat 18s ease-in-out infinite 2s; }
+  .grad-4 { position: absolute; top: 15%; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%); animation: gFloat 12s ease-in-out infinite 1s; }
+  .grad-5 { position: absolute; bottom: 20%; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%); animation: gFloat 16s ease-in-out infinite 3s; }
+  @keyframes gFloat { 0%,100%{transform:scale(1) translateY(0)} 50%{transform:scale(1.08) translateY(-20px)} }
+
+  /* BG GRID */
+  .bg-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-color: #000000;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.22) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(255,255,255,0.22) 1.5px, transparent 1.5px);
+    background-size: 44px 44px;
+  }
+  .bg-grid::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.15) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255,255,255,0.15) 2px, transparent 2px);
+    background-size: 44px 44px;
+    filter: blur(4px);
+  }
+
+  /* SHADOW OVERLAY - darkens everything heavily */
+  .shadow-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: rgba(0,0,0,0.72);
+  }
+
+  /* GRID VIGNETTE */
+  .grid-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.6) 15%, transparent 35%, transparent 65%, rgba(0,0,0,0.6) 85%, rgba(0,0,0,0.96) 100%),
+      linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.5) 12%, transparent 28%, transparent 72%, rgba(0,0,0,0.5) 88%, rgba(0,0,0,0.92) 100%);
+  }
+
+  /* TICKER */
+  .ticker-wrap { position: relative; z-index: 101; background: rgba(0,0,0,0.95); border-bottom: 1px solid var(--border); overflow: hidden; height: 36px; display: flex; align-items: center; }
+  .ticker-wrap::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 80px; background: linear-gradient(90deg, #000, transparent); z-index: 2; }
+  .ticker-wrap::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 80px; background: linear-gradient(270deg, #000, transparent); z-index: 2; }
+  .ticker-track { display: flex; gap: 0; animation: ticker 28s linear infinite; white-space: nowrap; }
+  .ticker-item { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 2rem; font-size: 0.78rem; font-family: 'Space Mono', monospace; letter-spacing: 1px; color: var(--muted); }
+  .ticker-item span { color: #fff; font-weight: 700; }
+  .ticker-dot { width: 3px; height: 3px; border-radius: 50%; background: #444; display: inline-block; margin: 0 0.5rem; flex-shrink: 0; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(0,0,0,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.3rem; color: #fff; letter-spacing: 2px; }
+  .logo span { color: var(--grey); }
+  .nav-links { display: flex; gap: 0.25rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px; padding: 0.4rem 0.9rem; border-radius: 4px; transition: all 0.2s; text-transform: uppercase; }
+  .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,0.07); }
+
+  /* PAGES */
+  .page { display: none; position: relative; z-index: 1; min-height: calc(100vh - 96px); }
+  .page.active { display: block; animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HERO */
+  .hero { text-align: center; padding: 5rem 2rem 3rem; position: relative; }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--grey); font-size: 0.72rem; letter-spacing: 3px; padding: 0.4rem 1.2rem; border-radius: 100px; margin-bottom: 1.5rem; text-transform: uppercase; font-family: 'Space Mono', monospace; }
+  h1 { font-family: 'Orbitron', monospace; font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 900; line-height: 1.1; background: linear-gradient(135deg, #ffffff 0%, #888888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem; }
+  .hero-sub { color: var(--muted); font-size: 1.05rem; letter-spacing: 0.5px; margin-bottom: 2.5rem; }
+  .hero-cta { display: inline-flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .typing-cursor { display: inline-block; width: 3px; height: 0.85em; background: #fff; margin-left: 4px; vertical-align: middle; animation: blink 0.8s steps(1) infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.8rem; border-radius: 6px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; text-decoration: none; border: none; }
+  .btn-primary { background: #ffffff; color: #000000; }
+  .btn-primary:hover { background: #dddddd; transform: translateY(-2px); box-shadow: 0 0 30px rgba(255,255,255,0.2); }
+  .btn-discord { background: #1a1a1a; color: #fff; border: 1px solid var(--border); }
+  .btn-discord:hover { background: #222; border-color: #555; transform: translateY(-2px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-outline:hover { border-color: #fff; color: #fff; }
+
+  /* SECTION */
+  section { padding: 3rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-title { font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: 2px; margin-bottom: 0.4rem; text-transform: uppercase; }
+  .section-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.75rem; position: relative; overflow: hidden; transition: all 0.3s; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); opacity: 0; transition: opacity 0.3s; }
+  .card:hover { border-color: #444; box-shadow: 0 0 30px rgba(255,255,255,0.05); transform: translateY(-3px); }
+  .card:hover::before { opacity: 1; }
+  .card-badge { display: inline-block; font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 4px; margin-bottom: 1rem; font-family: 'Space Mono', monospace; background: rgba(255,255,255,0.06); color: #ccc; border: 1px solid rgba(255,255,255,0.12); }
+  .card h3 { font-family: 'Orbitron', monospace; font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; letter-spacing: 1px; }
+  .card p { color: var(--muted); font-size: 0.93rem; line-height: 1.55; margin-bottom: 1.25rem; }
+  .price-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .price-tag { display: flex; align-items: center; gap: 0.4rem; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.9rem; font-family: 'Space Mono', monospace; font-size: 0.88rem; font-weight: 700; }
+  .price-gbp { color: #fff; }
+  .price-robux { color: var(--grey); }
+  .card-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .card-btns .btn { font-size: 0.83rem; padding: 0.55rem 1.1rem; letter-spacing: 1px; }
+  .pulse { animation: pulse 2.5s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 15px rgba(255,255,255,0.1)} 50%{box-shadow:0 0 30px rgba(255,255,255,0.25)} }
+
+  /* PAGE LOAD */
+  .page-loader { position: fixed; inset: 0; background: #000; z-index: 99999; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; transition: opacity 0.8s ease, visibility 0.8s ease; }
+  .page-loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-logo { font-family: 'Orbitron', monospace; font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #fff, #555); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: loaderPulse 1s ease-in-out infinite; margin-bottom: 0.5rem; }
+  .loader-bar-wrap { width: 240px; height: 2px; background: #1a1a1a; border-radius: 2px; overflow: hidden; margin-bottom: 1.5rem; }
+  .loader-bar { height: 100%; background: linear-gradient(90deg, #333, #fff, #333); background-size: 200%; animation: loaderBar 2.2s ease forwards; }
+  .loader-fact { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: #444; text-align: center; max-width: 300px; line-height: 1.7; letter-spacing: 0.5px; animation: factFade 0.8s ease forwards; }
+  .loader-fact span { color: #888; }
+  .loader-tagline { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; color: #333; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.25rem; }
+  @keyframes loaderPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  @keyframes loaderBar { 0%{width:0%} 100%{width:100%} }
+  @keyframes factFade { 0%{opacity:0;transform:translateY(8px)} 100%{opacity:1;transform:translateY(0)} }
+
+  /* SECTION DIVIDERS */
+  .divider-line { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .divider-line hr { border: none; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), rgba(255,255,255,0.3), rgba(255,255,255,0.15), transparent); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* BG TEXT */
+  .hero-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Orbitron', monospace; font-size: clamp(6rem, 18vw, 14rem); font-weight: 900; color: rgba(255,255,255,0.022); letter-spacing: 10px; pointer-events: none; white-space: nowrap; user-select: none; z-index: 0; }
+
+  /* SCRIPTS SECTION */
+  .scripts-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+  .script-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; text-align: center; transition: all 0.3s; position: relative; overflow: hidden; }
+  .script-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); opacity: 0; transition: opacity 0.3s; }
+  .script-card:hover { border-color: #444; transform: translateY(-3px); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+  .script-card:hover::before { opacity: 1; }
+  .script-card-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+  .script-card-name { font-family: 'Orbitron', monospace; font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem; }
+  .script-card-type { font-size: 0.72rem; color: var(--muted); font-family: 'Space Mono', monospace; letter-spacing: 1px; margin-bottom: 0.75rem; }
+  .script-card-tag { display: inline-block; font-size: 0.65rem; font-family: 'Space Mono', monospace; padding: 0.2rem 0.6rem; border-radius: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #ccc; }
+
+  /* DISCORD BANNER */
+  .discord-banner { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 2.5rem; text-align: center; position: relative; overflow: hidden; }
+  .discord-banner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); }
+  .discord-banner::after { content: ''; position: absolute; bottom: -80px; left: 50%; transform: translateX(-50%); width: 400px; height: 200px; background: radial-gradient(ellipse, rgba(255,255,255,0.04), transparent 70%); pointer-events: none; }
+  .discord-banner h2 { font-family: 'Orbitron', monospace; font-size: 1.4rem; color: #fff; margin-bottom: 0.5rem; letter-spacing: 1px; }
+  .discord-banner p { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .discord-members { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 100px; padding: 0.35rem 1rem; font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .discord-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; animation: pulse 2s infinite; }
+
+  @media (max-width: 700px) {
+    .scripts-grid { grid-template-columns: repeat(2,1fr); }
+    .hero-bg-text { font-size: 5rem; }
+  }
+
+  /* WHY US */
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .why-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.75rem; text-align: center; transition: all 0.3s; }
+  .why-card:hover { border-color: #444; transform: translateY(-3px); box-shadow: 0 0 20px rgba(255,255,255,0.04); }
+  .why-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+  .why-card h3 { font-family: 'Orbitron', monospace; font-size: 0.88rem; color: #fff; margin-bottom: 0.5rem; letter-spacing: 1px; }
+  .why-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+
+  /* REVIEWS */
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .review-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; transition: all 0.3s; }
+  .review-card:hover { border-color: #444; }
+  .review-stars { color: #fff; font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 2px; }
+  .review-text { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem; font-style: italic; }
+  .review-author { display: flex; align-items: center; gap: 0.6rem; }
+  .review-avatar { width: 30px; height: 30px; border-radius: 50%; background: #222; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; font-family: 'Orbitron', monospace; flex-shrink: 0; }
+  .review-name { font-size: 0.82rem; font-weight: 700; color: #fff; font-family: 'Space Mono', monospace; }
+  .review-config { font-size: 0.7rem; color: var(--muted); }
+
+  /* FAQ */
+  .faq-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .faq-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .faq-q { padding: 1rem 1.25rem; font-weight: 700; font-size: 0.93rem; color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+  .faq-q:hover { background: rgba(255,255,255,0.03); }
+  .faq-q span { color: var(--muted); font-size: 1.1rem; transition: transform 0.2s; }
+  .faq-q.open span { transform: rotate(45deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; color: var(--muted); font-size: 0.88rem; line-height: 1.6; padding: 0 1.25rem; }
+  .faq-a.open { max-height: 200px; padding: 0 1.25rem 1rem; }
+
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 2.5rem; width: 90%; max-width: 460px; position: relative; box-shadow: 0 0 60px rgba(255,255,255,0.05); text-align: center; }
+  .modal::before { content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); }
+  .modal-close { position: absolute; top: 1rem; right: 1.25rem; background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+  .modal-close:hover { color: #fff; }
+  .modal h2 { font-family: 'Orbitron', monospace; font-size: 1.1rem; color: #fff; margin-bottom: 0.4rem; letter-spacing: 1px; }
+  .modal-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+  .pay-disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .coming-soon-pill { margin-left: auto; font-size: 0.65rem; font-family: 'Space Mono', monospace; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #aaa; padding: 0.2rem 0.6rem; border-radius: 100px; white-space: nowrap; }
+  .script-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .script-btn { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem 0.75rem; cursor: pointer; transition: all 0.2s; text-align: center; color: #fff; }
+  .script-btn:hover { border-color: #555; background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+  .script-name { font-family: 'Orbitron', monospace; font-size: 0.82rem; font-weight: 700; color: #fff; }
+  .script-type { font-size: 0.7rem; color: var(--muted); margin-top: 0.3rem; font-family: 'Space Mono', monospace; letter-spacing: 1px; }
+
+  /* PAYMENT MODAL */
+  .modal-options { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .pay-option { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-decoration: none; color: #fff; font-weight: 600; }
+  .pay-option:hover { border-color: #555; background: rgba(255,255,255,0.05); transform: translateX(4px); }
+  .pay-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; background: var(--panel); border: 1px solid var(--border); }
+  .pay-info { text-align: left; }
+  .pay-info strong { display: block; font-size: 0.95rem; }
+  .pay-info span { font-size: 0.76rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .pay-arrow { margin-left: auto; color: var(--muted); }
+  .modal-back { background: none; border: none; color: var(--muted); font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; cursor: pointer; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.3rem; }
+  .modal-back:hover { color: #fff; }
+  .selected-script-label { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.8rem; font-size: 0.78rem; color: #ccc; font-family: 'Space Mono', monospace; margin-bottom: 1.2rem; display: inline-block; }
+  .modal-note { font-size: 0.76rem; color: var(--muted); line-height: 1.5; font-family: 'Space Mono', monospace; margin-bottom: 1rem; }
+  .ticket-steps { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; text-align: left; }
+  .ticket-step { display: flex; align-items: center; gap: 0.75rem; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem 0.9rem; font-size: 0.85rem; color: #ccc; }
+  .ticket-num { background: #fff; color: #000; font-family: 'Orbitron', monospace; font-size: 0.65rem; font-weight: 700; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ticket-step strong { color: #fff; }
+
+  /* INFO CARDS */
+  .info-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 2.5rem; max-width: 600px; margin: 0 auto; text-align: center; }
+  .info-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .info-card h2 { font-family: 'Orbitron', monospace; font-size: 1.3rem; color: #fff; margin-bottom: 0.75rem; letter-spacing: 1px; }
+  .info-card p { color: var(--muted); line-height: 1.7; margin-bottom: 1.75rem; font-size: 0.95rem; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.75rem 0; }
+  .steps { list-style: none; text-align: left; margin-bottom: 2rem; }
+  .steps li { display: flex; align-items: flex-start; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); color: #ccc; font-size: 0.93rem; line-height: 1.5; }
+  .step-num { background: #fff; color: #000; font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  .stock-badge { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; font-family: 'Space Mono', monospace; letter-spacing: 1px; padding: 0.25rem 0.7rem; border-radius: 100px; margin-bottom: 1rem; }
+  .stock-in { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .stock-out { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+  .stock-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .stock-in .stock-dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; animation: pulse 2s infinite; }
+  .stock-out .stock-dot { background: #f87171; }
+
+  .badge-new { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.25); animation: badgePulse 2s ease-in-out infinite; }
+  @keyframes badgePulse { 0%,100%{box-shadow:0 0 0 rgba(255,255,255,0)} 50%{box-shadow:0 0 8px rgba(255,255,255,0.2)} }
+
+  /* SHOWCASE */
+  .showcase-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.25rem; }
+  .showcase-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.75rem; transition: all 0.3s; }
+  .showcase-card:hover { border-color: #444; transform: translateY(-3px); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+  .showcase-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #0a0a0a, #111); }
+  .showcase-coming { position: relative; z-index: 1; font-family: 'Orbitron', monospace; font-size: 0.7rem; letter-spacing: 3px; color: #333; text-transform: uppercase; border: 1px solid #222; padding: 0.3rem 0.8rem; border-radius: 100px; }
+  .showcase-icon { position: relative; z-index: 1; font-size: 2rem; opacity: 0.2; }
+  .showcase-label { position: relative; z-index: 1; font-family: 'Space Mono', monospace; font-size: 0.72rem; color: #333; }
+  @media (max-width: 700px) { .showcase-grid { grid-template-columns: 1fr; } }
+  /* CUSTOMIZER PANEL */
+  .custom-toggle {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 800; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 100px; padding: 0.55rem 1.25rem;
+    cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
+    transition: all 0.2s; color: #ccc; font-size: 0.8rem;
+    font-family: 'Space Mono', monospace; letter-spacing: 1px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+  .custom-toggle:hover { background: #1a1a1a; border-color: #555; color: #fff; }
+
+  .customizer {
+    position: fixed; bottom: -100%; left: 50%; transform: translateX(-50%);
+    z-index: 799; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0; width: min(520px, 96vw);
+    padding: 1.5rem; transition: bottom 0.35s cubic-bezier(0.34,1.1,0.64,1);
+    max-height: 75vh; overflow-y: auto;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+  }
+  .customizer.open { bottom: 0; }
+  .customizer-drag { width: 40px; height: 4px; background: #333; border-radius: 2px; margin: 0 auto 1.25rem; }
+  .customizer h3 { font-family: 'Orbitron', monospace; font-size: 0.78rem; color: #fff; letter-spacing: 1px; margin-bottom: 1rem; text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+  .custom-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+  .custom-close:hover { color: #fff; }
+  .custom-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .custom-tab { background: var(--panel2); border: 1px solid var(--border); color: var(--muted); font-family: 'Space Mono', monospace; font-size: 0.68rem; padding: 0.3rem 0.75rem; border-radius: 100px; cursor: pointer; transition: all 0.2s; letter-spacing: 1px; }
+  .custom-tab:hover, .custom-tab.active { background: rgba(255,255,255,0.1); border-color: #555; color: #fff; }
+  .custom-panel { display: none; }
+  .custom-panel.active { display: block; }
+  .custom-section-title { font-size: 0.65rem; font-family: 'Space Mono', monospace; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; margin-top: 0.75rem; }
+  .custom-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; gap: 0.5rem; }
+  .custom-row label { font-size: 0.82rem; color: #ccc; font-family: 'Rajdhani', sans-serif; flex: 1; }
+  .custom-row input[type=color] { width: 36px; height: 26px; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; padding: 1px; }
+  .custom-row input[type=range] { width: 100px; accent-color: #fff; cursor: pointer; }
+  .custom-row input[type=checkbox] { width: 16px; height: 16px; accent-color: #fff; cursor: pointer; }
+  .custom-row select { background: var(--panel2); border: 1px solid var(--border); color: #ccc; font-family: 'Space Mono', monospace; font-size: 0.7rem; padding: 0.25rem 0.4rem; border-radius: 4px; cursor: pointer; }
+  .custom-divider { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+  .sound-btn { width: 100%; padding: 0.6rem; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; color: #ccc; font-family: 'Space Mono', monospace; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .sound-btn:hover { border-color: #555; color: #fff; }
+  .sound-btn.playing { border-color: #4ade80; color: #4ade80; box-shadow: 0 0 10px rgba(74,222,128,0.2); }
+
+  @media (max-width:700px) {
+    .custom-toggle { bottom: 1rem; font-size: 0.72rem; padding: 0.5rem 1rem; }
+    .customizer { width: 100%; border-radius: 16px 16px 0 0; }
+  }
+
+  .back-top { position: fixed; bottom: 2rem; right: 2rem; z-index: 500; width: 42px; height: 42px; background: var(--panel); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.1rem; cursor: pointer; opacity: 0; transform: translateY(20px); transition: all 0.3s; pointer-events: none; }
+  .back-top.visible { opacity: 1; transform: translateY(0); pointer-events: all; }
+  .back-top:hover { background: #1a1a1a; border-color: #555; box-shadow: 0 0 20px rgba(255,255,255,0.08); }
+
+  /* CONFETTI */
+  .confetti-piece { position: fixed; pointer-events: none; z-index: 9990; border-radius: 2px; animation: confettiFall linear forwards; }
+  @keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg);opacity:1} 100%{transform:translateY(400px) rotate(720deg);opacity:0} }
+
+  /* PRICING TABLE */
+  .pricing-table { width: 100%; border-collapse: collapse; }
+  .pricing-table th { font-family: 'Orbitron', monospace; font-size: 0.75rem; letter-spacing: 1px; color: #fff; padding: 0.9rem 1rem; text-align: center; background: var(--panel2); border: 1px solid var(--border); }
+  .pricing-table th:first-child { text-align: left; }
+  .pricing-table td { padding: 0.8rem 1rem; text-align: center; border: 1px solid var(--border); font-size: 0.88rem; color: var(--muted); background: var(--panel); }
+  .pricing-table td:first-child { text-align: left; color: #ccc; font-weight: 600; font-family: 'Space Mono', monospace; font-size: 0.78rem; }
+  .pricing-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .check { color: #fff; font-size: 1rem; }
+  .cross { color: #444; font-size: 1rem; }
+  .pricing-table .price-row-cell { font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700; color: #fff; }
+
+  /* LAST SOLD TICKER */
+  .last-sold { display: inline-flex; align-items: center; gap: 0.6rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 100px; padding: 0.35rem 1rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .last-sold-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; flex-shrink: 0; animation: pulse 2s infinite; }
+  .last-sold span { color: #ccc; }
+  /* LOGO */
+  .site-logo { display: block; margin: 0 auto 1.5rem; width: 90px; height: 90px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 30px rgba(255,255,255,0.08); }
+  @media (max-width: 700px) { .site-logo { width: 80px; height: 80px; } }
+
+  /* THEME SWITCHER */
+  .theme-wrap { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+  .theme-label { font-size: 0.78rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .theme-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; position: relative; }
+  .theme-btn:hover { transform: scale(1.2); }
+  .theme-btn.active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+  .theme-btn[data-theme="bw"] { background: linear-gradient(135deg, #fff, #333); }
+  .theme-btn[data-theme="purple"] { background: linear-gradient(135deg, #a855f7, #3b0764); }
+  .theme-btn[data-theme="blue"] { background: linear-gradient(135deg, #3b82f6, #1e3a5f); }
+  .theme-btn[data-theme="red"] { background: linear-gradient(135deg, #ef4444, #450a0a); }
+  .theme-btn[data-theme="green"] { background: linear-gradient(135deg, #22c55e, #052e16); }
+  .theme-btn[data-theme="orange"] { background: linear-gradient(135deg, #f97316, #431407); }
+  .theme-btn[data-theme="pink"] { background: linear-gradient(135deg, #ec4899, #500724); }
+  .theme-btn[data-theme="cyan"] { background: linear-gradient(135deg, #06b6d4, #083344); }
+  .lang-wrap { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+  .lang-label { font-size: 0.78rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .lang-select { background: var(--panel); border: 1px solid var(--border); color: #ccc; font-family: 'Space Mono', monospace; font-size: 0.78rem; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; outline: none; }
+  .lang-select:hover { border-color: #555; }
+  .lang-select option { background: #111; }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; letter-spacing: 1px; }
+  footer a { color: #ccc; text-decoration: none; }
+  footer a:hover { color: #fff; }
+  .footer-est { display: block; font-family: 'Orbitron', monospace; font-size: 0.68rem; color: #333; letter-spacing: 4px; margin-top: 0.5rem; text-transform: uppercase; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #000; }
+  ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+  @media (hover: none) and (pointer: coarse) {
+    .cursor-dot, .cursor-ring { display: none; }
+    * { cursor: auto !important; }
+  }
+  @media (max-width: 700px) {
+    .cards { grid-template-columns: 1fr; }
+    .counters { grid-template-columns: repeat(2,1fr); }
+    .why-grid { grid-template-columns: 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 1rem; }
+    .nav-links a { font-size: 0.76rem; padding: 0.3rem 0.5rem; }
+    section { padding: 2rem 1rem; }
+    .modal { padding: 1.75rem 1.25rem; }
+    .script-grid { grid-template-columns: 1fr 1fr; }
+    .price-row { gap: 0.5rem; }
+    .hero { padding: 3rem 1rem 2rem; }
+    h1 { font-size: 2rem; }
+    .hero-sub { font-size: 0.95rem; }
+    .ticker-wrap { display: none; }
+    .counter-card { padding: 1rem; }
+    .counter-num { font-size: 1.5rem; }
+    .card { padding: 1.25rem; }
+    .card h3 { font-size: 0.95rem; }
+    .modal { width: 95%; }
+    .script-grid { gap: 0.5rem; }
+    .script-btn { padding: 0.85rem 0.5rem; }
+    .script-name { font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="page-loader" id="loader">
+  <div class="loader-logo">FS</div>
+  <div class="loader-tagline">Fzly's Store</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-fact" id="loaderFact"></div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BG -->
+<div class="bg-grid"></div>
+<div class="grid-vignette"></div>
+<div class="shadow-overlay"></div>
+<div class="grad-wrap">
+  <div class="grad-1"></div>
+  <div class="grad-2"></div>
+  <div class="grad-3"></div>
+  <div class="grad-4"></div>
+  <div class="grad-5"></div>
+</div>
+
+<!-- CANVAS -->
+<canvas id="snow"></canvas>
+<canvas id="stars"></canvas>
+<canvas id="sparkles"></canvas>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <div class="ticker-item">⚡ <span>Fast Delivery</span> — configs sent within minutes</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🔥 <span>New configs</span> dropping soon — join Discord</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🚀 <span>New store</span> — be one of the first buyers!</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">💰 <span>Cheapest configs</span> — starting from £0.50</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🎮 <span>Supports</span> Matcha · UE · KiciaHook · Matrix</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">⚡ <span>Fast Delivery</span> — configs sent within minutes</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🔥 <span>New configs</span> dropping soon — join Discord</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🚀 <span>New store</span> — be one of the first buyers!</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">💰 <span>Cheapest configs</span> — starting from £0.50</div>
+    <div class="ticker-dot"></div>
+    <div class="ticker-item">🎮 <span>Supports</span> Matcha · UE · KiciaHook · Matrix</div>
+    <div class="ticker-dot"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Fzly's<span> Store</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('configs')" class="active" id="nav-configs">Configs</a></li>
+    <li><a href="#" onclick="showPage('account')" id="nav-account">Account</a></li>
+    <li><a href="#" onclick="showPage('boosting')" id="nav-boosting">Boosting</a></li>
+  </ul>
+</nav>
+
+<!-- CONFIGS PAGE -->
+<div class="page active" id="page-configs">
+  <div class="hero" style="position:relative">
+    <div class="hero-glow"></div>
+    <div class="hero-bg-text">FZLY</div>
+    <svg class="site-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="200" height="200" fill="#000"/>
+      <rect width="200" height="200" fill="url(#starBg)"/>
+      <defs>
+        <radialGradient id="starBg" cx="50%" cy="50%" r="70%">
+          <stop offset="0%" stop-color="#1a1a1a"/>
+          <stop offset="100%" stop-color="#000"/>
+        </radialGradient>
+        <filter id="lglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- aurora beam -->
+      <rect x="-20" y="70" width="260" height="8" rx="4" fill="url(#beamG)" transform="rotate(-28 100 100)" opacity="0.9"/>
+      <rect x="-20" y="78" width="240" height="4" rx="2" fill="url(#beamG2)" transform="rotate(-28 100 100)" opacity="0.6"/>
+      <defs>
+        <linearGradient id="beamG" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="transparent"/>
+          <stop offset="40%" stop-color="rgba(255,255,255,0.3)"/>
+          <stop offset="50%" stop-color="white"/>
+          <stop offset="60%" stop-color="rgba(255,255,255,0.3)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </linearGradient>
+        <linearGradient id="beamG2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="transparent"/>
+          <stop offset="50%" stop-color="rgba(255,255,255,0.5)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </linearGradient>
+      </defs>
+      <!-- stars -->
+      <circle cx="30" cy="30" r="1" fill="white" opacity="0.8"/>
+      <circle cx="170" cy="25" r="1.5" fill="white" opacity="0.9"/>
+      <circle cx="155" cy="160" r="1" fill="white" opacity="0.7"/>
+      <circle cx="45" cy="155" r="1.2" fill="white" opacity="0.8"/>
+      <circle cx="80" cy="20" r="0.8" fill="white" opacity="0.6"/>
+      <circle cx="175" cy="90" r="1" fill="white" opacity="0.7"/>
+      <circle cx="20" cy="110" r="0.8" fill="white" opacity="0.6"/>
+      <circle cx="160" cy="55" r="2" fill="white" opacity="0.5"/>
+      <!-- FS text -->
+      <text x="100" y="125" font-family="Arial Black, sans-serif" font-size="88" font-weight="900" fill="white" text-anchor="middle" filter="url(#lglow)">FS</text>
+      <!-- bottom text -->
+      <line x1="30" y1="145" x2="170" y2="145" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+      <text x="100" y="160" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="white" text-anchor="middle" opacity="0.9">Fzly's Store</text>
+      <text x="100" y="174" font-family="Arial, sans-serif" font-size="8" fill="rgba(255,255,255,0.6)" text-anchor="middle">Configs | Accounts | Boosting</text>
+    </svg>
+    <div class="hero-badge">🎮 Premium Roblox Rivals Configs</div>
+    <h1 id="hero-title"><span class="typing-cursor"></span></h1>
+    <p class="hero-sub">Hand-tuned Roblox Rivals configs for every playstyle. Instant delivery via Discord.</p>
+    <div class="hero-cta">
+      <a href="https://discord.gg/5yes53CBc2" target="_blank" class="btn btn-discord">💬 Join Discord</a>
+    </div>
+  </div>
+
+  <section class="reveal">
+    <div class="section-title">Choose Your Config</div>
+    <div class="section-sub">Pick a config, choose your script, then select your payment method.</div>
+    <div class="cards">
+
+      <div class="card">
+        <span class="card-badge">✅ Legit</span>
+        <span class="stock-badge stock-out"><span class="stock-dot"></span>Out of Stock</span>
+        <h3>Legit Config</h3>
+        <p>Wanna look legit but not actually be legit? This is the one for you.</p>
+        <div class="price-row">
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788l.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" fill="#ffffff"/></svg><span class="price-gbp">£1.00</span></div>
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M2 6.5L6.5 2h11L22 6.5v11L17.5 22h-11L2 17.5V6.5z" fill="#FFD700"/><path d="M8 8h4.5c1.5 0 2.5 1 2.5 2.5S14 13 12.5 13H10v3H8V8zm2 3.5h2c.6 0 1-.4 1-1s-.4-1-1-1h-2v2zM14.5 13l2 3h-2.3l-1.7-2.5V13h2z" fill="white"/></svg><span class="price-robux">100 Robux</span></div>
+        </div>
+        <div class="card-btns"><button class="btn btn-primary pulse" onclick="confetti(event);openScriptModal('Legit Config','£1.00','100 Robux')">Buy Now</button></div>
+      </div>
+
+      <div class="card">
+        <span class="card-badge">⚡ Semi-Rage</span>
+        <span class="stock-badge stock-out"><span class="stock-dot"></span>Out of Stock</span>
+        <h3>Semi-Rage Config</h3>
+        <p>Wanna destroy all your opponents with ease? Say less.</p>
+        <div class="price-row">
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788l.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" fill="#ffffff"/></svg><span class="price-gbp">£1.50</span></div>
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M2 6.5L6.5 2h11L22 6.5v11L17.5 22h-11L2 17.5V6.5z" fill="#FFD700"/><path d="M8 8h4.5c1.5 0 2.5 1 2.5 2.5S14 13 12.5 13H10v3H8V8zm2 3.5h2c.6 0 1-.4 1-1s-.4-1-1-1h-2v2zM14.5 13l2 3h-2.3l-1.7-2.5V13h2z" fill="white"/></svg><span class="price-robux">150 Robux</span></div>
+        </div>
+        <div class="card-btns"><button class="btn btn-primary" onclick="confetti(event);openScriptModal('Semi-Rage Config','£1.50','150 Robux')">Buy Now</button></div>
+      </div>
+
+      <div class="card">
+        <span class="card-badge">🔥 Rage</span>
+        <span class="stock-badge stock-out"><span class="stock-dot"></span>Out of Stock</span>
+        <h3>Rage Config</h3>
+        <p>Wanna win every single game including HvH's? This config never misses.</p>
+        <div class="price-row">
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788l.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" fill="#ffffff"/></svg><span class="price-gbp">£2.00</span></div>
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M2 6.5L6.5 2h11L22 6.5v11L17.5 22h-11L2 17.5V6.5z" fill="#FFD700"/><path d="M8 8h4.5c1.5 0 2.5 1 2.5 2.5S14 13 12.5 13H10v3H8V8zm2 3.5h2c.6 0 1-.4 1-1s-.4-1-1-1h-2v2zM14.5 13l2 3h-2.3l-1.7-2.5V13h2z" fill="white"/></svg><span class="price-robux">200 Robux</span></div>
+        </div>
+        <div class="card-btns"><button class="btn btn-primary" onclick="confetti(event);openScriptModal('Rage Config','£2.00','200 Robux')">Buy Now</button></div>
+      </div>
+
+      <div class="card">
+        <span class="card-badge">✨ Visuals</span>
+        <span class="card-badge badge-new" style="margin-left:0.4rem">🆕 New</span>
+        <span class="stock-badge stock-out"><span class="stock-dot"></span>Out of Stock</span>
+        <h3>Visuals Config</h3>
+        <p>Want your game to look so clean? Then you should buy this config.</p>
+        <div class="price-row">
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788l.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" fill="#ffffff"/></svg><span class="price-gbp">£0.50</span></div>
+          <div class="price-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M2 6.5L6.5 2h11L22 6.5v11L17.5 22h-11L2 17.5V6.5z" fill="#FFD700"/><path d="M8 8h4.5c1.5 0 2.5 1 2.5 2.5S14 13 12.5 13H10v3H8V8zm2 3.5h2c.6 0 1-.4 1-1s-.4-1-1-1h-2v2zM14.5 13l2 3h-2.3l-1.7-2.5V13h2z" fill="white"/></svg><span class="price-robux">50 Robux</span></div>
+        </div>
+        <div class="card-btns"><button class="btn btn-primary" onclick="confetti(event);openScriptModal('Visuals Config','£0.50','50 Robux')">Buy Now</button></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-title">How It Works</div>
+    <ul class="steps">
+      <li><div class="step-num">1</div><span>Click <strong>Buy Now</strong>, pick your script/external, then choose payment.</span></li>
+      <li><div class="step-num">2</div><span>You'll be sent to our <strong>Discord server</strong> — join and open a ticket.</span></li>
+      <li><div class="step-num">3</div><span>Send payment (PayPal F&F or Robux) and the config is delivered instantly.</span></li>
+    </ul>
+  </section>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <section class="reveal">
+    <div class="section-title">Compare Configs</div>
+    <div class="section-sub">See exactly what you get with each config.</div>
+    <div style="overflow-x:auto">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>✨ Visuals<br><span class="price-row-cell">£0.50</span></th>
+            <th>✅ Legit<br><span class="price-row-cell">£1.00</span></th>
+            <th>⚡ Semi-Rage<br><span class="price-row-cell">£1.50</span></th>
+            <th>🔥 Rage<br><span class="price-row-cell">£2.00</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Clean Visuals</td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Aim Assist</td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Looks Legit</td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td></tr>
+          <tr><td>Aggressive Settings</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>HvH Ready</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Max Speed</td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Matrix Support</td><td><span class="cross">✗</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <section class="reveal">
+    <div class="section-title">Why Buy From Us?</div>
+    <div class="section-sub">Here's what makes us different.</div>
+    <div class="why-grid">
+      <div class="why-card"><span class="why-icon">⚡</span><h3>Fast Delivery</h3><p>Configs are sent within minutes of payment. No waiting around, no delays.</p></div>
+      <div class="why-card"><span class="why-icon">💰</span><h3>Cheap Prices</h3><p>Top quality configs at prices that won't break the bank. Starting from just £0.50.</p></div>
+      <div class="why-card"><span class="why-icon">🧪</span><h3>Tested Configs</h3><p>Every config is thoroughly tested before sale. What you buy is what works.</p></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="section-title">FAQ</div>
+    <div class="section-sub">Got questions? We've got answers.</div>
+    <div class="faq-list">
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How long does delivery take? <span>+</span></div><div class="faq-a">Configs are usually sent within minutes of payment being confirmed. At most a few hours if we're offline.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What if my script isn't listed? <span>+</span></div><div class="faq-a">Join our Discord and open a ticket — we may be able to support other scripts. Just ask and we'll let you know.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I get a refund? <span>+</span></div><div class="faq-a">All sales are final. However if there's an issue with your config we'll always fix it — just open a ticket.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I pay with Robux? <span>+</span></div><div class="faq-a">Join our Discord, open a ticket, and we'll send you a Roblox game pass link at the correct Robux price.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Are the configs safe to use? <span>+</span></div><div class="faq-a">Our configs are tested regularly. The Legit config is designed to look as natural as possible. Use at your own risk.</div></div>
+    </div>
+  </section>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <section class="reveal">
+    <div class="section-title">Scripts & Externals</div>
+    <div class="section-sub">Click any script to see which configs are available for it.</div>
+    <div class="scripts-grid">
+
+      <div class="script-card" onclick="openScriptPage('matcha')">
+        <span class="script-card-icon">🍵</span>
+        <div class="script-card-name">Matcha</div>
+        <div class="script-card-type">External</div>
+        <span class="script-card-tag">4 Configs Available</span>
+        <div style="margin-top:0.75rem;font-size:0.72rem;color:#555;font-family:'Space Mono',monospace;">Click to view →</div>
+      </div>
+
+      <div class="script-card" onclick="openScriptPage('ue')">
+        <span class="script-card-icon">⚡</span>
+        <div class="script-card-name">UE</div>
+        <div class="script-card-type">Script</div>
+        <span class="script-card-tag">4 Configs Available</span>
+        <div style="margin-top:0.75rem;font-size:0.72rem;color:#555;font-family:'Space Mono',monospace;">Click to view →</div>
+      </div>
+
+      <div class="script-card" onclick="openScriptPage('kiciahook')">
+        <span class="script-card-icon">🔗</span>
+        <div class="script-card-name">KiciaHook</div>
+        <div class="script-card-type">Script</div>
+        <span class="script-card-tag">4 Configs Available</span>
+        <div style="margin-top:0.75rem;font-size:0.72rem;color:#555;font-family:'Space Mono',monospace;">Click to view →</div>
+      </div>
+
+      <div class="script-card" onclick="openScriptPage('matrix')">
+        <span class="script-card-icon">🟩</span>
+        <div class="script-card-name">Matrix</div>
+        <div class="script-card-type">External</div>
+        <span class="script-card-tag">3 Configs Available</span>
+        <div style="margin-top:0.75rem;font-size:0.72rem;color:#555;font-family:'Space Mono',monospace;">Click to view →</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SCRIPT PAGE MODAL -->
+  <div class="modal-overlay" id="script-page-modal" style="align-items:center;justify-content:center;padding:1rem;">
+    <div class="modal" style="max-width:520px;text-align:left;width:95%;max-height:85vh;overflow-y:auto;margin:auto;position:relative;top:auto;transform:none;">
+      <button class="modal-close" onclick="document.getElementById('script-page-modal').classList.remove('open')">✕</button>
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <div id="sp-icon" style="font-size:2.5rem;"></div>
+        <div>
+          <h2 id="sp-name" style="font-family:'Orbitron',monospace;font-size:1.2rem;color:#fff;letter-spacing:1px;"></h2>
+          <div id="sp-type" style="font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;margin-top:0.2rem;"></div>
+        </div>
+      </div>
+      <div style="font-size:0.78rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:1rem;letter-spacing:1px;text-transform:uppercase;">Available Configs</div>
+      <div id="sp-configs" style="display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1.5rem;"></div>
+      <a href="https://discord.gg/5yes53CBc2" target="_blank" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="document.getElementById('script-page-modal').classList.remove('open')">💬 Buy via Discord</a>
+    </div>
+  </div>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <section class="reveal">
+    <div class="section-title">Showcase</div>
+    <div class="section-sub">Config clips and previews — coming soon.</div>
+    <div class="showcase-grid">
+      <div class="showcase-card">
+        <span class="showcase-icon">🎬</span>
+        <span class="showcase-label">Rage Config Preview</span>
+        <span class="showcase-coming">Coming Soon</span>
+      </div>
+      <div class="showcase-card">
+        <span class="showcase-icon">🎬</span>
+        <span class="showcase-label">Legit Config Preview</span>
+        <span class="showcase-coming">Coming Soon</span>
+      </div>
+      <div class="showcase-card">
+        <span class="showcase-icon">🎬</span>
+        <span class="showcase-label">Semi-Rage Preview</span>
+        <span class="showcase-coming">Coming Soon</span>
+      </div>
+      <div class="showcase-card">
+        <span class="showcase-icon">🎬</span>
+        <span class="showcase-label">Visuals Config Preview</span>
+        <span class="showcase-coming">Coming Soon</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line reveal"><hr></div>
+
+  <section class="reveal">
+    <div class="discord-banner">
+      <h2>Join Our Community</h2>
+      <p>Get support, stay updated on new configs, and purchase through our Discord server.</p>
+      <div class="discord-members"><span class="discord-dot"></span> Server is active</div>
+      <br>
+      <a href="https://discord.gg/5yes53CBc2" target="_blank" class="btn btn-primary">💬 Join Discord</a>
+    </div>
+  </section>
+</div>
+
+<!-- ACCOUNT PAGE -->
+<div class="page" id="page-account">
+  <section><div style="max-width:600px;margin:3rem auto"><div class="info-card">
+    <span class="info-icon">👤</span><h2>Account Services</h2>
+    <p>Looking for a smurf, ranked account, or something with good stats? We've got you covered.</p>
+    <hr class="divider">
+    <ul class="steps">
+      <li><div class="step-num">1</div><span>Join our Discord server using the button below.</span></li>
+      <li><div class="step-num">2</div><span>Open a <strong>#ticket</strong> and tell us what you're after.</span></li>
+      <li><div class="step-num">3</div><span>Pay via PayPal or Robux and receive your account credentials.</span></li>
+    </ul>
+    <a href="https://discord.gg/5yes53CBc2" target="_blank" class="btn btn-discord" style="width:100%;justify-content:center;">💬 Join Discord to Purchase</a>
+  </div></div></section>
+</div>
+
+<!-- BOOSTING PAGE -->
+<div class="page" id="page-boosting">
+  <section><div style="max-width:600px;margin:3rem auto"><div class="info-card">
+    <span class="info-icon">🚀</span><h2>Rank Boosting</h2>
+    <p>Stuck in a rank you don't belong in? Our boosters will grind you up fast, safe, and clean.</p>
+    <hr class="divider">
+    <ul class="steps">
+      <li><div class="step-num">1</div><span>Join our Discord and open a <strong>#ticket</strong>.</span></li>
+      <li><div class="step-num">2</div><span>Tell us your current rank, target rank, and preferred method.</span></li>
+      <li><div class="step-num">3</div><span>We'll send a price and get started once payment is confirmed.</span></li>
+    </ul>
+    <a href="https://discord.gg/5yes53CBc2" target="_blank" class="btn btn-discord" style="width:100%;justify-content:center;">💬 Join Discord to Order</a>
+  </div></div></section>
+</div>
+
+<!-- SCRIPT MODAL -->
+<div class="modal-overlay" id="script-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAll()">✕</button>
+    <h2 id="script-modal-title">Choose Your Script</h2>
+    <p class="modal-sub">Which script or external are you running?</p>
+    <div class="script-grid">
+      <div class="script-btn" onclick="selectScript('Matcha')"><div class="script-name">🍵 Matcha</div><div class="script-type">External</div></div>
+      <div class="script-btn" onclick="selectScript('UE')"><div class="script-name">⚡ UE</div><div class="script-type">Script</div></div>
+      <div class="script-btn" onclick="selectScript('KiciaHook')"><div class="script-name">🔗 KiciaHook</div><div class="script-type">Script</div></div>
+      <div class="script-btn" id="matrix-btn" onclick="selectScript('Matrix')"><div class="script-name">🟩 Matrix</div><div class="script-type">External</div></div>
+    </div>
+    <p class="modal-note">Select your script/external and we'll send the right config file.</p>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAll()">✕</button>
+    <button class="modal-back" onclick="goBack()">← Back</button>
+    <h2 id="modal-title">Select Payment</h2>
+    <div class="selected-script-label" id="selected-script-label"></div>
+    <p class="modal-sub" id="modal-desc">Choose how you'd like to pay.</p>
+    <div class="modal-options">
+      <a href="https://discord.gg/5yes53CBc2" target="_blank" class="pay-option" onclick="closeAll()">
+        <div class="pay-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788l.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" fill="#ffffff"/></svg></div>
+        <div class="pay-info"><strong>PayPal</strong><span id="modal-gbp">£1.00 — Friends &amp; Family</span></div>
+        <span class="pay-arrow">→</span>
+      </a>
+      <a href="https://discord.gg/5yes53CBc2" target="_blank" class="pay-option" onclick="closeAll()">
+        <div class="pay-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2 6.5L6.5 2h11L22 6.5v11L17.5 22h-11L2 17.5V6.5z" fill="#FFD700"/><path d="M8 8h4.5c1.5 0 2.5 1 2.5 2.5S14 13 12.5 13H10v3H8V8zm2 3.5h2c.6 0 1-.4 1-1s-.4-1-1-1h-2v2zM14.5 13l2 3h-2.3l-1.7-2.5V13h2z" fill="white"/></svg></div>
+        <div class="pay-info"><strong>Robux</strong><span id="modal-robux">100 Robux</span></div>
+        <span class="pay-arrow">→</span>
+      </a>
+      <div class="pay-option pay-disabled">
+        <div class="pay-icon">💳</div>
+        <div class="pay-info"><strong>Credit Card</strong><span>Visa, Mastercard, Amex</span></div>
+        <span class="coming-soon-pill">Soon</span>
+      </div>
+      <div class="pay-option pay-disabled">
+        <div class="pay-icon">🏦</div>
+        <div class="pay-info"><strong>Debit Card</strong><span>Visa Debit, Maestro</span></div>
+        <span class="coming-soon-pill">Soon</span>
+      </div>
+    </div>
+    <p class="modal-note">Both options redirect to our Discord server. Open a ticket and mention your script.</p>
+    <div class="ticket-steps">
+      <div class="ticket-step"><span class="ticket-num">1</span><span>Join the Discord server</span></div>
+      <div class="ticket-step"><span class="ticket-num">2</span><span>Open a <strong>#ticket</strong> channel</span></div>
+      <div class="ticket-step"><span class="ticket-num">3</span><span>Say: <strong id="ticket-msg">"Config - Script"</strong></span></div>
+      <div class="ticket-step"><span class="ticket-num">4</span><span>Send payment proof &amp; get your config!</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS OF SERVICE -->
+<div id="page-tos" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); backdrop-filter:blur(8px); z-index:9000; overflow-y:auto; padding:2rem;">
+  <div style="max-width:700px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:2.5rem; position:relative;">
+    <button onclick="document.getElementById('page-tos').style.display='none'" style="position:absolute;top:1rem;right:1.25rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;">✕</button>
+    <h2 style="font-family:'Orbitron',monospace;font-size:1.2rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">Terms of Service</h2>
+    <p style="color:var(--muted);font-size:0.8rem;font-family:'Space Mono',monospace;margin-bottom:2rem;">Last updated: 2026</p>
+
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">1. All Sales Final</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">All purchases made through Fzly's Store are final. No refunds will be issued once a config has been delivered. If you experience an issue with your config, open a ticket in our Discord and we will resolve it.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">2. No Chargebacks</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Initiating a chargeback or payment dispute after receiving your config will result in a permanent ban from our services. If you have an issue, contact us through Discord first.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">3. Right to Refuse Service</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">We reserve the right to refuse service to anyone at any time, for any reason, without explanation.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">4. Config Usage</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Configs are for personal use only. You may not resell, share, or redistribute any config purchased from us. Doing so will result in a permanent ban.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">5. Use at Your Own Risk</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Fzly's Store is not responsible for any bans, penalties, or consequences that result from using our configs. All configs are used entirely at your own risk.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">6. Delivery</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">Configs are delivered via Discord ticket after payment is confirmed. Delivery times may vary but are typically within minutes. We are not responsible for delays caused by Discord outages.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',monospace;font-size:0.85rem;color:#fff;letter-spacing:1px;margin-bottom:0.5rem;">7. Changes to Terms</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;">We reserve the right to update these terms at any time. Continued use of our services after changes constitutes acceptance of the new terms.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="custom-toggle" id="customToggle" onclick="document.getElementById('customizer').classList.toggle('open')">🎨 Customise</button>
+
+<div class="customizer" id="customizer">
+  <div class="customizer-drag"></div>
+  <h3>⚙ Customise <button class="custom-close" onclick="document.getElementById('customizer').classList.remove('open')">✕</button></h3>
+
+  <div class="custom-tabs">
+    <button class="custom-tab active" onclick="switchTab('snow')">❄ Snow</button>
+    <button class="custom-tab" onclick="switchTab('stars')">✨ Stars</button>
+    <button class="custom-tab" onclick="switchTab('cursor')">🖱 Cursor</button>
+    <button class="custom-tab" onclick="switchTab('grid')">📐 Grid</button>
+    <button class="custom-tab" onclick="switchTab('bg')">🌌 Background</button>
+    <button class="custom-tab" onclick="switchTab('sound')">🔊 Sound</button>
+  </div>
+
+  <!-- SNOW -->
+  <div class="custom-panel active" id="tab-snow">
+    <div class="custom-row"><label>Colour</label><input type="color" id="snowColour" value="#ffffff" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Amount</label><input type="range" id="snowAmount" min="50" max="500" value="350" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Speed</label><input type="range" id="snowSpeed" min="1" max="10" value="5" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Size</label><input type="range" id="snowSize" min="1" max="8" value="3" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Opacity</label><input type="range" id="snowOpacity" min="1" max="10" value="6" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Enabled</label><input type="checkbox" id="snowEnabled" checked onchange="updateVisuals()"></div>
+  </div>
+
+  <!-- STARS -->
+  <div class="custom-panel" id="tab-stars">
+    <div class="custom-row"><label>Colour</label><input type="color" id="starColour" value="#ffffff" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Amount</label><input type="range" id="starAmount" min="20" max="300" value="180" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Brightness</label><input type="range" id="starBrightness" min="1" max="10" value="6" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Size</label><input type="range" id="starSize" min="1" max="5" value="2" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Twinkle Speed</label><input type="range" id="starTwinkle" min="1" max="10" value="4" oninput="updateVisuals()"></div>
+    <div class="custom-row"><label>Shooting Stars</label><input type="checkbox" id="shootingStars" checked onchange="updateVisuals()"></div>
+    <div class="custom-row"><label>Sparkles</label><input type="checkbox" id="sparklesEnabled" checked onchange="updateVisuals()"></div>
+  </div>
+
+  <!-- CURSOR -->
+  <div class="custom-panel" id="tab-cursor">
+    <div class="custom-row"><label>Style</label>
+      <select id="cursorStyle" onchange="updateCursor()">
+        <option value="dot">Dot + Ring</option>
+        <option value="cross">Crosshair</option>
+        <option value="arrow">Arrow</option>
+        <option value="none">Hidden</option>
+      </select>
+    </div>
+    <div class="custom-row"><label>Colour</label><input type="color" id="cursorColour" value="#ffffff" oninput="updateCursor()"></div>
+    <div class="custom-row"><label>Dot Size</label><input type="range" id="cursorSize" min="4" max="20" value="8" oninput="updateCursor()"></div>
+    <div class="custom-row"><label>Ring Size</label><input type="range" id="ringSize" min="16" max="60" value="22" oninput="updateCursor()"></div>
+    <div class="custom-row"><label>Trail</label><input type="checkbox" id="cursorTrailToggle" checked onchange="updateCursor()"></div>
+    <div class="custom-row"><label>Trail Length</label><input type="range" id="trailLength" min="10" max="200" value="40" oninput="updateCursor()"></div>
+  </div>
+
+  <!-- GRID -->
+  <div class="custom-panel" id="tab-grid">
+    <div class="custom-row"><label>Colour</label><input type="color" id="gridColour" value="#ffffff" oninput="updateGrid()"></div>
+    <div class="custom-row"><label>Opacity</label><input type="range" id="gridOpacity" min="1" max="10" value="3" oninput="updateGrid()"></div>
+    <div class="custom-row"><label>Size</label><input type="range" id="gridSize" min="20" max="120" value="44" oninput="updateGrid()"></div>
+    <div class="custom-row"><label>Line Width</label><input type="range" id="gridWidth" min="1" max="5" value="2" oninput="updateGrid()"></div>
+    <div class="custom-row"><label>Enabled</label><input type="checkbox" id="gridEnabled" checked onchange="updateGrid()"></div>
+  </div>
+
+  <!-- BACKGROUND -->
+  <div class="custom-panel" id="tab-bg">
+    <div class="custom-row"><label>Bg Colour</label><input type="color" id="bgColour" value="#000000" oninput="updateBg()"></div>
+    <div class="custom-row"><label>Vignette</label><input type="checkbox" id="vignetteEnabled" checked onchange="updateBg()"></div>
+    <div class="custom-row"><label>Vignette Strength</label><input type="range" id="vignetteStrength" min="1" max="10" value="7" oninput="updateBg()"></div>
+    <div class="custom-row"><label>Gradients</label><input type="checkbox" id="gradientsEnabled" checked onchange="updateBg()"></div>
+    <div class="custom-row"><label>Gradient Colour</label><input type="color" id="gradColour" value="#ffffff" oninput="updateBg()"></div>
+  </div>
+
+  <!-- SOUND -->
+  <div class="custom-panel" id="tab-sound">
+    <div class="custom-section-title">Ambient Sound</div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">▶ Play Ambient Sound</button>
+    <div class="custom-row"><label>Volume</label><input type="range" id="soundVolume" min="0" max="100" value="30" oninput="updateSound()"></div>
+    <hr class="custom-divider">
+    <div class="custom-section-title">UI Sounds</div>
+    <div class="custom-row"><label>Click sounds</label><input type="checkbox" id="clickSounds" onchange="updateSound()"></div>
+    <div class="custom-row"><label>Hover sounds</label><input type="checkbox" id="hoverSounds" onchange="updateSound()"></div>
+  </div>
+</div>
+
+<footer>
+  <p>© Fzly's Store · All sales final · <a href="https://discord.gg/5yes53CBc2" target="_blank">discord.gg/5yes53CBc2</a> · <a href="#" onclick="document.getElementById('page-tos').style.display='block';return false;">Terms of Service</a></p>
+  <span class="footer-est">Est. 2026</span>
+  <div class="theme-wrap">
+    <span class="theme-label">🎨 Theme:</span>
+    <button class="theme-btn active" data-theme="bw" onclick="setTheme('bw')" title="Black & White"></button>
+    <button class="theme-btn" data-theme="purple" onclick="setTheme('purple')" title="Purple"></button>
+    <button class="theme-btn" data-theme="blue" onclick="setTheme('blue')" title="Blue"></button>
+    <button class="theme-btn" data-theme="red" onclick="setTheme('red')" title="Red"></button>
+    <button class="theme-btn" data-theme="green" onclick="setTheme('green')" title="Green"></button>
+    <button class="theme-btn" data-theme="orange" onclick="setTheme('orange')" title="Orange"></button>
+    <button class="theme-btn" data-theme="pink" onclick="setTheme('pink')" title="Pink"></button>
+    <button class="theme-btn" data-theme="cyan" onclick="setTheme('cyan')" title="Cyan"></button>
+  </div>
+  <div class="lang-wrap">
+    <span class="lang-label">🌐 Language:</span>
+    <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="pt">🇧🇷 Português</option>
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="ar">🇸🇦 العربية</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="it">🇮🇹 Italiano</option>
+      <option value="nl">🇳🇱 Nederlands</option>
+      <option value="pl">🇵🇱 Polski</option>
+      <option value="sv">🇸🇪 Svenska</option>
+      <option value="no">🇳🇴 Norsk</option>
+      <option value="da">🇩🇰 Dansk</option>
+      <option value="fi">🇫🇮 Suomi</option>
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+    </select>
+  </div>
+</footer>
+
+<script>
+  // PAGE LOADER
+  const loaderFacts = [
+    '💡 Our Rage config is built specifically for HvH — it never misses.',
+    '🎮 All configs are hand-tuned and tested before being sold.',
+    '⚡ Delivery takes just minutes — open a ticket and you\'re sorted.',
+    '🔗 We support Matcha, UE, KiciaHook and Matrix.',
+    '✅ The Legit config looks completely natural in ranked play.',
+    '💰 Starting from just £0.50 — the cheapest configs around.',
+  ];
+  const fact = loaderFacts[Math.floor(Math.random() * loaderFacts.length)];
+  document.getElementById('loaderFact').innerHTML = fact;
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 2800);
+  });
+
+  // CONFETTI
+  function confetti(e) {
+    const colors = ['#ffffff','#cccccc','#888888','#444444'];
+    for (let i = 0; i < 30; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = Math.random() * 8 + 4;
+      el.style.cssText = `
+        left:${e.clientX}px; top:${e.clientY}px;
+        width:${size}px; height:${size}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-duration:${Math.random()*0.8+0.5}s;
+        animation-delay:${Math.random()*0.2}s;
+        transform-origin: center;
+        margin-left:${(Math.random()-0.5)*80}px;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+  }
+
+  // BACK TO TOP
+  const backTop = document.getElementById('backTop');
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('visible', window.scrollY > 400);
+  });
+
+  // PARALLAX
+  document.addEventListener('mousemove', e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+    document.querySelectorAll('.grad-1,.grad-2,.grad-3,.grad-4,.grad-5').forEach((el,i) => {
+      const factor = (i + 1) * 0.4;
+      el.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+    });
+  });
+
+  // CUSTOMIZER TABS
+  function switchTab(name) {
+    document.querySelectorAll('.custom-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.custom-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // AMBIENT SOUND
+  let audioCtx = null, ambientNodes = [], isPlaying = false;
+
+  function createAmbient() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.3;
+    masterGain.connect(audioCtx.destination);
+    window._masterGain = masterGain;
+
+    // Create multiple layered tones for space aurora effect
+    const freqs = [55, 82.5, 110, 165, 220];
+    freqs.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.06 / (i + 1);
+      filter.type = 'lowpass';
+      filter.frequency.value = 400;
+
+      // Slow LFO for wobble
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 0.05 + i * 0.02;
+      lfoGain.gain.value = freq * 0.015;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      lfo.start();
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      osc.start();
+      ambientNodes.push(osc, lfo);
+    });
+
+    // Add soft noise layer
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.015;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer; noise.loop = true;
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'bandpass'; noiseFilter.frequency.value = 200;
+    const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.08;
+    noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(masterGain);
+    noise.start();
+    ambientNodes.push(noise);
+  }
+
+  function toggleSound() {
+    const btn = document.getElementById('soundBtn');
+    if (!isPlaying) {
+      if (!audioCtx) createAmbient();
+      else if (audioCtx.state === 'suspended') audioCtx.resume();
+      isPlaying = true;
+      btn.textContent = '⏸ Pause Ambient Sound';
+      btn.classList.add('playing');
+    } else {
+      audioCtx.suspend();
+      isPlaying = false;
+      btn.textContent = '▶ Play Ambient Sound';
+      btn.classList.remove('playing');
+    }
+  }
+
+  function updateSound() {
+    const vol = parseInt(document.getElementById('soundVolume').value) / 100;
+    if (window._masterGain) window._masterGain.gain.value = vol * 0.5;
+
+    // Click sounds
+    window._clickSounds = document.getElementById('clickSounds').checked;
+    window._hoverSounds = document.getElementById('hoverSounds').checked;
+  }
+
+  // Click sound
+  document.addEventListener('click', e => {
+    if (!window._clickSounds || !audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = 800; o.type = 'sine';
+    g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.1);
+  });
+
+  // CUSTOMIZER
+  function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return `${r},${g},${b}`;
+  }
+
+  function updateVisuals() {
+    const snowEnabled = document.getElementById('snowEnabled').checked;
+    const snowCol = document.getElementById('snowColour').value;
+    const snowAmt = parseInt(document.getElementById('snowAmount').value);
+    const snowSpd = parseFloat(document.getElementById('snowSpeed').value) / 5;
+    const snowSz = parseFloat(document.getElementById('snowSize').value);
+    const snowOp = parseFloat(document.getElementById('snowOpacity').value) / 10;
+    window._themeGlow = snowEnabled ? hexToRgb(snowCol) : '0,0,0';
+    flakes = [];
+    if (snowEnabled) for (let i = 0; i < snowAmt; i++) flakes.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*snowSz+0.5, speed: Math.random()*snowSpd*1.5+snowSpd*0.3, drift: Math.random()*0.6-0.3, opacity: Math.random()*snowOp+0.1 });
+
+    const starCol = document.getElementById('starColour').value;
+    const starAmt = parseInt(document.getElementById('starAmount').value);
+    const starBrt = parseFloat(document.getElementById('starBrightness').value) / 10;
+    const starSz = parseFloat(document.getElementById('starSize').value);
+    const starTwk = parseFloat(document.getElementById('starTwinkle').value) / 1000;
+    window._starColour = hexToRgb(starCol);
+    window._starBrightness = starBrt;
+    window._shootingStars = document.getElementById('shootingStars').checked;
+    window._sparklesEnabled = document.getElementById('sparklesEnabled').checked;
+    staticStars = [];
+    for (let i = 0; i < starAmt; i++) staticStars.push({ x: Math.random()*starCanvas.width, y: Math.random()*starCanvas.height, r: Math.random()*starSz+0.3, opacity: Math.random()*starBrt+0.1, speed: starTwk + Math.random()*0.002, offset: Math.random()*Math.PI*2 });
+  }
+
+  function updateCursor() {
+    const style = document.getElementById('cursorStyle').value;
+    const col = document.getElementById('cursorColour').value;
+    const size = parseInt(document.getElementById('cursorSize').value);
+    const ringS = parseInt(document.getElementById('ringSize').value);
+    window._cursorTrail = document.getElementById('cursorTrailToggle').checked;
+    window._trailInterval = parseInt(document.getElementById('trailLength').value);
+    window._cursorColour = hexToRgb(col);
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    document.body.classList.remove('cursor-custom','cursor-cross','cursor-arrow','cursor-hidden');
+    if (style === 'none') {
+      dot.style.display='none'; ring.style.display='none';
+      document.body.classList.add('cursor-hidden');
+    } else if (style === 'cross') {
+      dot.style.display='none'; ring.style.display='none';
+      document.body.classList.add('cursor-cross');
+    } else if (style === 'arrow') {
+      dot.style.display='none'; ring.style.display='none';
+      document.body.classList.add('cursor-arrow');
+    } else {
+      dot.style.display='block'; ring.style.display='block';
+      document.body.classList.add('cursor-custom');
+      dot.style.width=size+'px'; dot.style.height=size+'px';
+      dot.style.background=col;
+      dot.style.boxShadow=`0 0 ${size*1.5}px rgba(${hexToRgb(col)},1)`;
+      ring.style.width=ringS+'px'; ring.style.height=ringS+'px';
+      ring.style.borderColor=`rgba(${hexToRgb(col)},0.7)`;
+    }
+  }
+
+  function updateGrid() {
+    const enabled = document.getElementById('gridEnabled').checked;
+    const col = document.getElementById('gridColour').value;
+    const op = parseInt(document.getElementById('gridOpacity').value) / 30;
+    const size = parseInt(document.getElementById('gridSize').value);
+    const width = parseFloat(document.getElementById('gridWidth').value);
+    const rgb = hexToRgb(col);
+    const grid = document.querySelector('.bg-grid');
+    if (!enabled) { grid.style.backgroundImage = 'none'; return; }
+    grid.style.backgroundImage = `linear-gradient(rgba(${rgb},${op+0.05}) ${width}px, transparent ${width}px), linear-gradient(90deg, rgba(${rgb},${op+0.05}) ${width}px, transparent ${width}px)`;
+    grid.style.backgroundSize = `${size}px ${size}px`;
+  }
+
+  function updateBg() {
+    const bgCol = document.getElementById('bgColour').value;
+    document.body.style.background = bgCol;
+    document.querySelector('.bg-grid').style.backgroundColor = bgCol;
+    const vig = document.querySelector('.grid-vignette');
+    const vigEnabled = document.getElementById('vignetteEnabled').checked;
+    const vigStr = parseInt(document.getElementById('vignetteStrength').value) / 10;
+    vig.style.opacity = vigEnabled ? vigStr : '0';
+    const grads = document.querySelectorAll('.grad-1,.grad-2,.grad-3,.grad-4,.grad-5');
+    const gradsEnabled = document.getElementById('gradientsEnabled').checked;
+    const gradCol = document.getElementById('gradColour').value;
+    const rgb = hexToRgb(gradCol);
+    grads.forEach((g,i) => {
+      g.style.display = gradsEnabled ? 'block' : 'none';
+      g.style.background = `radial-gradient(circle, rgba(${rgb},0.06) 0%, transparent 70%)`;
+    });
+  }
+
+  window._cursorTrail = true;
+  window._trailInterval = 40;
+  window._starColour = '255,255,255';
+  window._starBrightness = 0.6;
+  window._shootingStars = true;
+  window._sparklesEnabled = true;
+  const themes = {
+    bw:     { accent: '#ffffff', accentMid: '#aaaaaa', accentDim: '#333333', glow: '255,255,255', grid: 'rgba(255,255,255,0.22)', border: '#1a1a1a', panel: '#080808', panel2: '#0f0f0f' },
+    purple: { accent: '#a855f7', accentMid: '#7c3aed', accentDim: '#3b1f6e', glow: '168,85,247', grid: 'rgba(168,85,247,0.3)', border: '#2d1b5e', panel: '#0a0518', panel2: '#130a2a' },
+    blue:   { accent: '#3b82f6', accentMid: '#1d4ed8', accentDim: '#1e3a5f', glow: '59,130,246', grid: 'rgba(59,130,246,0.3)', border: '#1e3a5f', panel: '#030d1a', panel2: '#071428' },
+    red:    { accent: '#ef4444', accentMid: '#b91c1c', accentDim: '#450a0a', glow: '239,68,68', grid: 'rgba(239,68,68,0.3)', border: '#450a0a', panel: '#0f0202', panel2: '#1a0404' },
+    green:  { accent: '#22c55e', accentMid: '#15803d', accentDim: '#052e16', glow: '34,197,94', grid: 'rgba(34,197,94,0.3)', border: '#052e16', panel: '#020f06', panel2: '#041a0a' },
+    orange: { accent: '#f97316', accentMid: '#c2410c', accentDim: '#431407', glow: '249,115,22', grid: 'rgba(249,115,22,0.3)', border: '#431407', panel: '#0f0502', panel2: '#1a0a04' },
+    pink:   { accent: '#ec4899', accentMid: '#be185d', accentDim: '#500724', glow: '236,72,153', grid: 'rgba(236,72,153,0.3)', border: '#500724', panel: '#0f0208', panel2: '#1a040f' },
+    cyan:   { accent: '#06b6d4', accentMid: '#0e7490', accentDim: '#083344', glow: '6,182,212', grid: 'rgba(6,182,212,0.3)', border: '#083344', panel: '#020a0f', panel2: '#04131a' },
+  };
+
+  function setTheme(name) {
+    const t = themes[name];
+    const r = document.documentElement.style;
+    r.setProperty('--text', name === 'bw' ? '#ffffff' : '#ffffff');
+    r.setProperty('--border', t.border);
+    r.setProperty('--panel', t.panel);
+    r.setProperty('--panel2', t.panel2);
+    r.setProperty('--muted', name === 'bw' ? '#777777' : t.accentMid + '99');
+
+    // Grid lines
+    const grid = document.querySelector('.bg-grid');
+    if(grid) grid.style.backgroundImage = `linear-gradient(${t.grid} 1.5px, transparent 1.5px), linear-gradient(90deg, ${t.grid} 1.5px, transparent 1.5px)`;
+
+    // Btn primary
+    document.querySelectorAll('.btn-primary').forEach(b => {
+      b.style.background = t.accent;
+      b.style.color = name === 'bw' ? '#000' : '#fff';
+    });
+
+    // Section titles
+    document.querySelectorAll('.section-title').forEach(el => el.style.color = t.accent);
+
+    // Cursor
+    const dot = document.getElementById('cursorDot');
+    if(dot) { dot.style.background = t.accent; dot.style.boxShadow = `0 0 10px rgba(${t.glow},1), 0 0 20px rgba(${t.glow},0.5)`; }
+    const ring = document.getElementById('cursorRing');
+    if(ring) ring.style.borderColor = `rgba(${t.glow},0.7)`;
+
+    // Logo text
+    const logo = document.querySelector('.logo');
+    if(logo) { logo.style.color = t.accent; logo.querySelector('span').style.color = t.accentMid; }
+
+    // Snow/sparkle glow
+    window._themeGlow = t.glow;
+
+    // Active dot
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-theme="${name}"]`).classList.add('active');
+
+    localStorage.setItem('fzly_theme', name);
+  }
+
+  window._themeGlow = '255,255,255';
+  const savedTheme = localStorage.getItem('fzly_theme') || 'bw';
+  if(savedTheme !== 'bw') setTheme(savedTheme);
+
+  // SCRIPT PAGES
+  const scriptData = {
+    matcha: {
+      icon: '🍵', name: 'Matcha', type: 'External',
+      configs: [
+        { name: 'Visuals Config', price: '£0.50 / 50 Robux', badge: '✨', desc: 'Clean visual settings for a polished look.' },
+        { name: 'Legit Config', price: '£1.00 / 100 Robux', badge: '✅', desc: 'Looks completely natural in ranked play.' },
+        { name: 'Semi-Rage Config', price: '£1.50 / 150 Robux', badge: '⚡', desc: 'Aggressive but stays under the radar.' },
+        { name: 'Rage Config', price: '£2.00 / 200 Robux', badge: '🔥', desc: 'Full aggression, built for HvH.' },
+      ]
+    },
+    ue: {
+      icon: '⚡', name: 'UE', type: 'Script',
+      configs: [
+        { name: 'Visuals Config', price: '£0.50 / 50 Robux', badge: '✨', desc: 'Clean visual settings for a polished look.' },
+        { name: 'Legit Config', price: '£1.00 / 100 Robux', badge: '✅', desc: 'Looks completely natural in ranked play.' },
+        { name: 'Semi-Rage Config', price: '£1.50 / 150 Robux', badge: '⚡', desc: 'Aggressive but stays under the radar.' },
+        { name: 'Rage Config', price: '£2.00 / 200 Robux', badge: '🔥', desc: 'Full aggression, built for HvH.' },
+      ]
+    },
+    kiciahook: {
+      icon: '🔗', name: 'KiciaHook', type: 'Script',
+      configs: [
+        { name: 'Visuals Config', price: '£0.50 / 50 Robux', badge: '✨', desc: 'Clean visual settings for a polished look.' },
+        { name: 'Legit Config', price: '£1.00 / 100 Robux', badge: '✅', desc: 'Looks completely natural in ranked play.' },
+        { name: 'Semi-Rage Config', price: '£1.50 / 150 Robux', badge: '⚡', desc: 'Aggressive but stays under the radar.' },
+        { name: 'Rage Config', price: '£2.00 / 200 Robux', badge: '🔥', desc: 'Full aggression, built for HvH.' },
+      ]
+    },
+    matrix: {
+      icon: '🟩', name: 'Matrix', type: 'External',
+      configs: [
+        { name: 'Legit Config', price: '£1.00 / 100 Robux', badge: '✅', desc: 'Looks completely natural in ranked play.' },
+        { name: 'Semi-Rage Config', price: '£1.50 / 150 Robux', badge: '⚡', desc: 'Aggressive but stays under the radar.' },
+        { name: 'Rage Config', price: '£2.00 / 200 Robux', badge: '🔥', desc: 'Full aggression, built for HvH.' },
+      ]
+    }
+  };
+
+  function openScriptPage(key) {
+    const d = scriptData[key];
+    document.getElementById('sp-icon').textContent = d.icon;
+    document.getElementById('sp-name').textContent = d.name;
+    document.getElementById('sp-type').textContent = d.type + ' · ' + d.configs.length + ' configs available';
+    document.getElementById('sp-configs').innerHTML = d.configs.map(c => `
+      <div style="display:flex;align-items:center;gap:1rem;padding:0.9rem 1rem;background:var(--panel2);border:1px solid var(--border);border-radius:8px;">
+        <span style="font-size:1.2rem">${c.badge}</span>
+        <div style="flex:1">
+          <div style="font-family:'Orbitron',monospace;font-size:0.82rem;color:#fff;font-weight:700;">${c.name}</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:0.15rem;">${c.desc}</div>
+        </div>
+        <span style="font-family:'Space Mono',monospace;font-size:0.78rem;color:#ccc;white-space:nowrap;">${c.price}</span>
+      </div>
+    `).join('');
+    document.getElementById('script-page-modal').classList.add('open');
+  }
+  document.getElementById('script-page-modal').addEventListener('click', function(e) { if(e.target===this) this.classList.remove('open'); });
+  const translations = {
+    en: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINATE', h1b:'EVERY MATCH', sub:'Hand-tuned Roblox Rivals configs for every playstyle. Instant delivery via Discord.', discord:'💬 Join Discord', chooseTitle:'Choose Your Config', chooseSub:'Pick a config, choose your script, then select your payment method.', howTitle:'How It Works', step1:'Click Buy Now, pick your script/external, then choose payment.', step2:"You'll be sent to our Discord server — join and open a ticket.", step3:'Send payment (PayPal F&F or Robux) and the config is delivered instantly.', whyTitle:'Why Buy From Us?', whySub:"Here's what makes us different.", faqTitle:'FAQ', faqSub:"Got questions? We've got answers.", scriptsTitle:'Supported Scripts & Externals', scriptsSub:'We create configs for all four of these. Pick yours when you purchase.', compareTitle:'Compare Configs', compareSub:'See exactly what you get with each config.', communityTitle:'Join Our Community', communityDesc:'Get support, stay updated on new configs, and purchase through our Discord server.' },
+    es: { badge:'🎮 Configs Premium de Roblox Rivals', h1a:'DOMINA', h1b:'CADA PARTIDA', sub:'Configs ajustados a mano para cada estilo. Entrega instantánea por Discord.', discord:'💬 Unirse a Discord', chooseTitle:'Elige Tu Config', chooseSub:'Elige un config, tu script y método de pago.', howTitle:'Cómo Funciona', step1:'Haz clic en Comprar Ahora, elige tu script y método de pago.', step2:'Serás enviado a nuestro servidor de Discord — únete y abre un ticket.', step3:'Envía el pago y el config se entrega al instante.', whyTitle:'¿Por Qué Comprarnos?', whySub:'Esto es lo que nos diferencia.', faqTitle:'Preguntas Frecuentes', faqSub:'¿Tienes preguntas? Las respondemos.', scriptsTitle:'Scripts y Externos Soportados', scriptsSub:'Creamos configs para los cuatro. Elige el tuyo al comprar.', compareTitle:'Comparar Configs', compareSub:'Mira exactamente qué obtienes con cada config.', communityTitle:'Únete a Nuestra Comunidad', communityDesc:'Obtén soporte, mantente actualizado y compra a través de nuestro servidor de Discord.' },
+    fr: { badge:'🎮 Configs Premium Roblox Rivals', h1a:'DOMINEZ', h1b:'CHAQUE PARTIE', sub:'Configs réglés à la main pour chaque style. Livraison instantanée via Discord.', discord:'💬 Rejoindre Discord', chooseTitle:'Choisissez Votre Config', chooseSub:'Choisissez un config, votre script puis le mode de paiement.', howTitle:'Comment Ça Marche', step1:'Cliquez sur Acheter, choisissez votre script et mode de paiement.', step2:'Vous serez envoyé sur notre serveur Discord — rejoignez et ouvrez un ticket.', step3:'Envoyez le paiement et le config est livré instantanément.', whyTitle:'Pourquoi Nous Choisir?', whySub:'Voici ce qui nous différencie.', faqTitle:'FAQ', faqSub:'Des questions? Nous avons les réponses.', scriptsTitle:'Scripts et Externes Supportés', scriptsSub:'Nous créons des configs pour les quatre. Choisissez le vôtre.', compareTitle:'Comparer les Configs', compareSub:'Voyez exactement ce que vous obtenez.', communityTitle:'Rejoignez Notre Communauté', communityDesc:'Support, mises à jour et achats via notre serveur Discord.' },
+    de: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINIERE', h1b:'JEDES MATCH', sub:'Handabgestimmte Configs für jeden Spielstil. Sofortige Lieferung über Discord.', discord:'💬 Discord beitreten', chooseTitle:'Wähle deinen Config', chooseSub:'Wähle einen Config, dein Skript und deine Zahlungsmethode.', howTitle:'Wie es funktioniert', step1:'Klicke auf Jetzt kaufen, wähle dein Skript und die Zahlungsmethode.', step2:'Du wirst zu unserem Discord-Server weitergeleitet — tritt bei und öffne ein Ticket.', step3:'Sende die Zahlung und der Config wird sofort geliefert.', whyTitle:'Warum Bei Uns Kaufen?', whySub:'Das macht uns anders.', faqTitle:'FAQ', faqSub:'Hast du Fragen? Wir haben Antworten.', scriptsTitle:'Unterstützte Skripte & Externe', scriptsSub:'Wir erstellen Configs für alle vier.', compareTitle:'Configs Vergleichen', compareSub:'Sieh genau, was du mit jedem Config bekommst.', communityTitle:'Tritt Unserer Community Bei', communityDesc:'Support, Updates und Käufe über unseren Discord-Server.' },
+    pt: { badge:'🎮 Configs Premium Roblox Rivals', h1a:'DOMINE', h1b:'CADA PARTIDA', sub:'Configs ajustados à mão para todo estilo. Entrega instantânea via Discord.', discord:'💬 Entrar no Discord', chooseTitle:'Escolha Seu Config', chooseSub:'Escolha um config, seu script e método de pagamento.', howTitle:'Como Funciona', step1:'Clique em Comprar Agora, escolha seu script e método de pagamento.', step2:'Você será enviado ao nosso servidor Discord — entre e abra um ticket.', step3:'Envie o pagamento e o config é entregue instantaneamente.', whyTitle:'Por Que Nos Escolher?', whySub:'Veja o que nos diferencia.', faqTitle:'Perguntas Frequentes', faqSub:'Tem perguntas? Temos respostas.', scriptsTitle:'Scripts e Externos Suportados', scriptsSub:'Criamos configs para todos os quatro.', compareTitle:'Comparar Configs', compareSub:'Veja exatamente o que você recebe.', communityTitle:'Junte-se à Nossa Comunidade', communityDesc:'Suporte, atualizações e compras pelo nosso servidor Discord.' },
+    ru: { badge:'🎮 Премиум Конфиги Roblox Rivals', h1a:'ДОМИНИРУЙ', h1b:'В КАЖДОМ МАТЧЕ', sub:'Настроенные вручную конфиги для любого стиля. Мгновенная доставка через Discord.', discord:'💬 Войти в Discord', chooseTitle:'Выбери Конфиг', chooseSub:'Выбери конфиг, скрипт и способ оплаты.', howTitle:'Как Это Работает', step1:'Нажми Купить, выбери скрипт и способ оплаты.', step2:'Тебя направят на наш Discord — зайди и открой тикет.', step3:'Отправь оплату и получи конфиг мгновенно.', whyTitle:'Почему Мы?', whySub:'Вот что нас отличает.', faqTitle:'Вопросы и Ответы', faqSub:'Есть вопросы? У нас есть ответы.', scriptsTitle:'Поддерживаемые Скрипты', scriptsSub:'Создаём конфиги для всех четырёх.', compareTitle:'Сравнить Конфиги', compareSub:'Смотри что входит в каждый конфиг.', communityTitle:'Присоединяйся к Нам', communityDesc:'Поддержка, обновления и покупки через наш Discord.' },
+    zh: { badge:'🎮 高级 Roblox Rivals 配置', h1a:'主宰', h1b:'每场比赛', sub:'手动调校的配置，适合每种游戏风格。通过Discord即时交付。', discord:'💬 加入Discord', chooseTitle:'选择你的配置', chooseSub:'选择配置、脚本和支付方式。', howTitle:'如何购买', step1:'点击立即购买，选择脚本和支付方式。', step2:'你将被引导到我们的Discord服务器 — 加入并开启工单。', step3:'发送付款，配置立即交付。', whyTitle:'为什么选择我们？', whySub:'这就是我们的不同之处。', faqTitle:'常见问题', faqSub:'有问题？我们有答案。', scriptsTitle:'支持的脚本和外挂', scriptsSub:'我们为所有四个创建配置。', compareTitle:'比较配置', compareSub:'查看每个配置的具体内容。', communityTitle:'加入我们的社区', communityDesc:'通过Discord服务器获得支持、更新和购买。' },
+    ja: { badge:'🎮 プレミアム Roblox Rivals 設定', h1a:'すべての試合を', h1b:'制圧せよ', sub:'手動で調整されたRoblox Rivalsの設定。Discordで即時配送。', discord:'💬 Discordに参加', chooseTitle:'設定を選ぶ', chooseSub:'設定、スクリプト、支払い方法を選んでください。', howTitle:'購入方法', step1:'今すぐ購入をクリックし、スクリプトと支払い方法を選択。', step2:'Discordサーバーに誘導されます — 参加してチケットを開いてください。', step3:'支払いを送信すると設定が即座に届きます。', whyTitle:'なぜ私たちを選ぶ？', whySub:'私たちの違いをご覧ください。', faqTitle:'よくある質問', faqSub:'質問がありますか？答えがあります。', scriptsTitle:'対応スクリプト', scriptsSub:'4つすべてに設定を作成します。', compareTitle:'設定を比較', compareSub:'各設定の内容を確認してください。', communityTitle:'コミュニティに参加', communityDesc:'Discordサーバーでサポート、更新情報、購入。' },
+    ko: { badge:'🎮 프리미엄 Roblox Rivals 설정', h1a:'모든 게임을', h1b:'지배하라', sub:'모든 플레이스타일을 위한 수동 조정 설정. Discord로 즉시 배송.', discord:'💬 Discord 참여', chooseTitle:'설정 선택', chooseSub:'설정, 스크립트, 결제 방법을 선택하세요.', howTitle:'구매 방법', step1:'지금 구매를 클릭하고 스크립트와 결제 방법을 선택하세요.', step2:'Discord 서버로 이동합니다 — 참여하고 티켓을 여세요.', step3:'결제를 보내면 설정이 즉시 배송됩니다.', whyTitle:'왜 우리를 선택하나요?', whySub:'우리가 다른 이유입니다.', faqTitle:'자주 묻는 질문', faqSub:'질문이 있으신가요? 답변이 있습니다.', scriptsTitle:'지원 스크립트', scriptsSub:'네 가지 모두에 대한 설정을 만듭니다.', compareTitle:'설정 비교', compareSub:'각 설정에 포함된 내용을 확인하세요.', communityTitle:'커뮤니티 참여', communityDesc:'Discord 서버를 통해 지원, 업데이트 및 구매.' },
+    tr: { badge:'🎮 Premium Roblox Rivals Konfigler', h1a:'HER MAÇI', h1b:'DOMINE ET', sub:'Her oyun stili için elle ayarlanmış konfigler. Discord ile anında teslimat.', discord:'💬 Discorda Katıl', chooseTitle:'Konfigini Seç', chooseSub:'Bir konfig, script ve ödeme yöntemi seç.', howTitle:'Nasıl Çalışır', step1:'Şimdi Satın Al\'a tıkla, scriptini ve ödeme yöntemini seç.', step2:'Discord sunucumuza yönlendirileceksin — katıl ve bir ticket aç.', step3:'Ödemeyi gönder, konfig anında teslim edilir.', whyTitle:'Neden Biz?', whySub:'İşte bizi farklı kılan şey.', faqTitle:'SSS', faqSub:'Soruların mı var? Cevaplarımız var.', scriptsTitle:'Desteklenen Scriptler', scriptsSub:'Dört için de konfig oluşturuyoruz.', compareTitle:'Konfig Karşılaştır', compareSub:'Her konfig\'de tam olarak ne aldığınızı görün.', communityTitle:'Topluluğumuza Katıl', communityDesc:'Discord sunucumuz üzerinden destek, güncellemeler ve satın alma.' },
+    ar: { badge:'🎮 إعدادات Roblox Rivals المميزة', h1a:'سيطر', h1b:'على كل مباراة', sub:'إعدادات محسّنة لكل أسلوب لعب. تسليم فوري عبر Discord.', discord:'💬 انضم إلى Discord', chooseTitle:'اختر إعداداتك', chooseSub:'اختر الإعداد والسكريبت وطريقة الدفع.', howTitle:'كيف يعمل', step1:'اضغط اشتر الآن، اختر السكريبت وطريقة الدفع.', step2:'ستُرسل إلى سيرفر Discord — انضم وافتح تذكرة.', step3:'أرسل الدفع وسيُسلَّم الإعداد فوراً.', whyTitle:'لماذا تختارنا؟', whySub:'هذا ما يجعلنا مختلفين.', faqTitle:'الأسئلة الشائعة', faqSub:'لديك أسئلة؟ لدينا إجابات.', scriptsTitle:'السكريبتات المدعومة', scriptsSub:'نصنع إعدادات للأربعة جميعاً.', compareTitle:'قارن الإعدادات', compareSub:'اطلع على محتوى كل إعداد.', communityTitle:'انضم لمجتمعنا', communityDesc:'دعم وتحديثات وشراء عبر سيرفر Discord.' },
+    hi: { badge:'🎮 प्रीमियम Roblox Rivals कॉन्फिग', h1a:'हर मैच में', h1b:'दबदबा बनाओ', sub:'हर प्लेस्टाइल के लिए हाथ से ट्यून किए कॉन्फिग। Discord पर तुरंत डिलीवरी।', discord:'💬 Discord जॉइन करें', chooseTitle:'अपना कॉन्फिग चुनें', chooseSub:'कॉन्फिग, स्क्रिप्ट और पेमेंट तरीका चुनें।', howTitle:'यह कैसे काम करता है', step1:'अभी खरीदें पर क्लिक करें, स्क्रिप्ट और पेमेंट चुनें।', step2:'आपको हमारे Discord सर्वर पर भेजा जाएगा — जॉइन करें और टिकट खोलें।', step3:'पेमेंट भेजें और कॉन्फिग तुरंत डिलीवर हो जाएगा।', whyTitle:'हमें क्यों चुनें?', whySub:'यही हमें अलग बनाता है।', faqTitle:'अक्सर पूछे जाने वाले सवाल', faqSub:'सवाल हैं? जवाब हैं।', scriptsTitle:'सपोर्टेड स्क्रिप्ट्स', scriptsSub:'हम चारों के लिए कॉन्फिग बनाते हैं।', compareTitle:'कॉन्फिग तुलना करें', compareSub:'देखें हर कॉन्फिग में क्या मिलता है।', communityTitle:'हमारे कम्युनिटी से जुड़ें', communityDesc:'Discord सर्वर के जरिए सपोर्ट, अपडेट और खरीदारी।' },
+    it: { badge:'🎮 Config Premium Roblox Rivals', h1a:'DOMINA', h1b:'OGNI PARTITA', sub:'Config regolati a mano. Consegna istantanea via Discord.', discord:'💬 Unisciti a Discord', chooseTitle:'Scegli il Config', chooseSub:'Scegli config, script e metodo di pagamento.', howTitle:'Come Funziona', step1:'Clicca Acquista, scegli script e metodo di pagamento.', step2:'Verrai indirizzato al server Discord — unisciti e apri un ticket.', step3:'Invia il pagamento e il config viene consegnato istantaneamente.', whyTitle:'Perché Sceglierci?', whySub:'Ecco cosa ci distingue.', faqTitle:'FAQ', faqSub:'Hai domande? Abbiamo le risposte.', scriptsTitle:'Script Supportati', scriptsSub:'Creiamo config per tutti e quattro.', compareTitle:'Confronta Config', compareSub:'Guarda cosa ottieni.', communityTitle:'Unisciti alla Community', communityDesc:'Supporto e acquisti tramite il nostro server Discord.' },
+    nl: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINEER', h1b:'ELKE MATCH', sub:'Handmatig afgestelde configs voor elke speelstijl. Directe levering via Discord.', discord:'💬 Discord joinen', chooseTitle:'Kies je Config', chooseSub:'Kies een config, script en betaalmethode.', howTitle:'Hoe het Werkt', step1:'Klik op Nu Kopen, kies je script en betaalmethode.', step2:'Je wordt naar onze Discord gestuurd — join en open een ticket.', step3:'Stuur de betaling en de config wordt direct geleverd.', whyTitle:'Waarom Wij?', whySub:'Dit maakt ons anders.', faqTitle:'FAQ', faqSub:'Vragen? Wij hebben antwoorden.', scriptsTitle:'Ondersteunde Scripts', scriptsSub:'We maken configs voor alle vier.', compareTitle:'Configs Vergelijken', compareSub:'Zie precies wat je krijgt.', communityTitle:'Word Lid van Onze Community', communityDesc:'Support, updates en aankopen via onze Discord server.' },
+    pl: { badge:'🎮 Premium Roblox Rivals Konfiguracje', h1a:'ZDOMINUJ', h1b:'KAŻDY MECZ', sub:'Ręcznie dostrojone konfiguracje dla każdego stylu gry. Natychmiastowa dostawa przez Discord.', discord:'💬 Dołącz do Discord', chooseTitle:'Wybierz Konfigurację', chooseSub:'Wybierz konfigurację, skrypt i metodę płatności.', howTitle:'Jak to Działa', step1:'Kliknij Kup Teraz, wybierz skrypt i metodę płatności.', step2:'Zostaniesz przekierowany na nasz serwer Discord — dołącz i otwórz ticket.', step3:'Wyślij płatność, a konfiguracja zostanie dostarczona natychmiast.', whyTitle:'Dlaczego My?', whySub:'To nas wyróżnia.', faqTitle:'FAQ', faqSub:'Masz pytania? Mamy odpowiedzi.', scriptsTitle:'Obsługiwane Skrypty', scriptsSub:'Tworzymy konfiguracje dla wszystkich czterech.', compareTitle:'Porównaj Konfiguracje', compareSub:'Zobacz dokładnie co dostajesz.', communityTitle:'Dołącz do Naszej Społeczności', communityDesc:'Wsparcie, aktualizacje i zakupy przez nasz serwer Discord.' },
+    sv: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINERA', h1b:'VARJE MATCH', sub:'Handgjusterade configs för varje spelstil. Omedelbar leverans via Discord.', discord:'💬 Gå med i Discord', chooseTitle:'Välj Din Config', chooseSub:'Välj en config, ditt skript och betalningsmetod.', howTitle:'Hur det Fungerar', step1:'Klicka Köp Nu, välj skript och betalningsmetod.', step2:'Du skickas till vår Discord — gå med och öppna ett ärende.', step3:'Skicka betalning och configen levereras omedelbart.', whyTitle:'Varför Välja Oss?', whySub:'Det här skiljer oss åt.', faqTitle:'Vanliga Frågor', faqSub:'Har du frågor? Vi har svar.', scriptsTitle:'Stödda Skript', scriptsSub:'Vi skapar configs för alla fyra.', compareTitle:'Jämför Configs', compareSub:'Se exakt vad du får.', communityTitle:'Gå med i Vår Community', communityDesc:'Support, uppdateringar och köp via vår Discord server.' },
+    no: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINER', h1b:'HVER KAMP', sub:'Håndinnstilte configs for enhver spillestil. Øyeblikkelig levering via Discord.', discord:'💬 Bli med i Discord', chooseTitle:'Velg Din Config', chooseSub:'Velg en config, skript og betalingsmetode.', howTitle:'Slik Fungerer Det', step1:'Klikk Kjøp Nå, velg skript og betalingsmetode.', step2:'Du sendes til vår Discord — bli med og åpne en ticket.', step3:'Send betaling og configen leveres øyeblikkelig.', whyTitle:'Hvorfor Velge Oss?', whySub:'Dette gjør oss annerledes.', faqTitle:'FAQ', faqSub:'Har du spørsmål? Vi har svar.', scriptsTitle:'Støttede Skript', scriptsSub:'Vi lager configs for alle fire.', compareTitle:'Sammenlign Configs', compareSub:'Se nøyaktig hva du får.', communityTitle:'Bli med i Vårt Fellesskap', communityDesc:'Support, oppdateringer og kjøp via vår Discord server.' },
+    da: { badge:'🎮 Premium Roblox Rivals Configs', h1a:'DOMINER', h1b:'HVER KAMP', sub:'Håndindstillede configs for enhver spillestil. Øjeblikkelig levering via Discord.', discord:'💬 Tilmeld dig Discord', chooseTitle:'Vælg Din Config', chooseSub:'Vælg en config, dit script og betalingsmetode.', howTitle:'Sådan Fungerer Det', step1:'Klik Køb Nu, vælg script og betalingsmetode.', step2:'Du sendes til vores Discord — tilmeld dig og åbn en ticket.', step3:'Send betaling og configen leveres øjeblikkeligt.', whyTitle:'Hvorfor Vælge Os?', whySub:'Det gør os anderledes.', faqTitle:'FAQ', faqSub:'Har du spørgsmål? Vi har svar.', scriptsTitle:'Understøttede Scripts', scriptsSub:'Vi laver configs til alle fire.', compareTitle:'Sammenlign Configs', compareSub:'Se præcis hvad du får.', communityTitle:'Bliv en del af Vores Fællesskab', communityDesc:'Support, opdateringer og køb via vores Discord server.' },
+    fi: { badge:'🎮 Premium Roblox Rivals -konfiguraatiot', h1a:'HALLITSE', h1b:'JOKAINEN OTTELU', sub:'Käsin viritetyt konfiguraatiot jokaiseen pelityyliin. Välitön toimitus Discordin kautta.', discord:'💬 Liity Discordiin', chooseTitle:'Valitse Konfiguraatiosi', chooseSub:'Valitse konfiguraatio, skripti ja maksutapa.', howTitle:'Miten Se Toimii', step1:'Napsauta Osta Nyt, valitse skripti ja maksutapa.', step2:'Sinut ohjataan Discord-palvelimellemme — liity ja avaa tiketti.', step3:'Lähetä maksu ja konfiguraatio toimitetaan välittömästi.', whyTitle:'Miksi Valita Meidät?', whySub:'Tämä erottaa meidät muista.', faqTitle:'UKK', faqSub:'Onko sinulla kysymyksiä? Meillä on vastauksia.', scriptsTitle:'Tuetut Skriptit', scriptsSub:'Teemme konfiguraatiot kaikille neljälle.', compareTitle:'Vertaile Konfiguraatioita', compareSub:'Katso tarkalleen mitä saat.', communityTitle:'Liity Yhteisöömme', communityDesc:'Tuki, päivitykset ja ostokset Discord-palvelimemme kautta.' },
+    id: { badge:'🎮 Config Premium Roblox Rivals', h1a:'DOMINASI', h1b:'SETIAP PERTANDINGAN', sub:'Config yang disetel secara manual untuk setiap gaya bermain. Pengiriman instan via Discord.', discord:'💬 Bergabung Discord', chooseTitle:'Pilih Config Kamu', chooseSub:'Pilih config, script, dan metode pembayaran.', howTitle:'Cara Kerjanya', step1:'Klik Beli Sekarang, pilih script dan metode pembayaran.', step2:'Kamu akan diarahkan ke server Discord kami — bergabung dan buka tiket.', step3:'Kirim pembayaran dan config dikirim langsung.', whyTitle:'Kenapa Pilih Kami?', whySub:'Inilah yang membedakan kami.', faqTitle:'FAQ', faqSub:'Punya pertanyaan? Kami punya jawaban.', scriptsTitle:'Script yang Didukung', scriptsSub:'Kami membuat config untuk keempat script.', compareTitle:'Bandingkan Config', compareSub:'Lihat apa yang kamu dapatkan dari setiap config.', communityTitle:'Bergabung dengan Komunitas', communityDesc:'Dukungan, pembaruan, dan pembelian melalui server Discord kami.' },
+  };
+
+  function changeLanguage(lang) {
+    const t = translations[lang] || translations['en'];
+    const q = (id) => document.getElementById(id);
+    const qa = (sel) => document.querySelectorAll(sel);
+
+    document.querySelector('.hero-badge').textContent = t.badge;
+    document.querySelector('.hero-sub').textContent = t.sub;
+    document.querySelector('.hero-cta .btn-discord').textContent = t.discord;
+
+    // Section titles
+    const titles = document.querySelectorAll('.section-title');
+    const subs = document.querySelectorAll('.section-sub');
+    const titlesMap = [t.chooseTitle, t.howTitle, t.whyTitle, t.faqTitle, t.scriptsTitle, t.compareTitle];
+    const subsMap = [t.chooseSub, '', t.whySub, t.faqSub, t.scriptsSub, t.compareSub];
+    titles.forEach((el,i) => { if(titlesMap[i]) el.textContent = titlesMap[i]; });
+    subs.forEach((el,i) => { if(subsMap[i]) el.textContent = subsMap[i]; });
+
+    // How it works steps
+    const steps = document.querySelectorAll('.steps li span');
+    if(steps[0]) steps[0].innerHTML = t.step1;
+    if(steps[1]) steps[1].innerHTML = t.step2;
+    if(steps[2]) steps[2].innerHTML = t.step3;
+
+    // Community section
+    const discordBanner = document.querySelector('.discord-banner h2');
+    const discordDesc = document.querySelector('.discord-banner p');
+    if(discordBanner) discordBanner.textContent = t.communityTitle;
+    if(discordDesc) discordDesc.textContent = t.communityDesc;
+
+    // RTL languages
+    const rtlLangs = ['ar'];
+    document.body.style.direction = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
+    document.body.style.textAlign = rtlLangs.includes(lang) ? 'right' : '';
+
+    localStorage.setItem('fzly_lang', lang);
+  }
+
+  // Load saved language
+  const savedLang = localStorage.getItem('fzly_lang') || 'en';
+  document.getElementById('langSelect').value = savedLang;
+  if(savedLang !== 'en') changeLanguage(savedLang);
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // PAGE NAV
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+  }
+
+  // MODALS
+  let currentConfig = { name:'', gbp:'', robux:'' };
+
+  function openScriptModal(name, gbp, robux) {
+    currentConfig = { name, gbp, robux };
+    document.getElementById('script-modal-title').textContent = name + ' — Pick Your Script';
+    document.getElementById('matrix-btn').style.display = name === 'Visuals Config' ? 'none' : 'block';
+    document.getElementById('script-modal').classList.add('open');
+  }
+
+  function selectScript(scriptName) {
+    document.getElementById('script-modal').classList.remove('open');
+    document.getElementById('modal-title').textContent = currentConfig.name;
+    document.getElementById('selected-script-label').textContent = '🎮 ' + scriptName;
+    document.getElementById('modal-desc').textContent = 'Choose your payment. Mention ' + scriptName + ' when you open a ticket.';
+    document.getElementById('modal-gbp').textContent = currentConfig.gbp + ' — Friends & Family';
+    document.getElementById('modal-robux').textContent = currentConfig.robux;
+    document.getElementById('ticket-msg').textContent = '"' + currentConfig.name + ' - ' + scriptName + '"';
+    document.getElementById('payment-modal').classList.add('open');
+  }
+
+  function goBack() {
+    document.getElementById('payment-modal').classList.remove('open');
+    document.getElementById('script-modal').classList.add('open');
+  }
+
+  function closeAll() {
+    document.getElementById('script-modal').classList.remove('open');
+    document.getElementById('payment-modal').classList.remove('open');
+  }
+
+  document.getElementById('script-modal').addEventListener('click', function(e) { if(e.target===this) closeAll(); });
+  document.getElementById('payment-modal').addEventListener('click', function(e) { if(e.target===this) closeAll(); });
+
+  // FAQ
+  function toggleFaq(el) {
+    const answer = el.nextElementSibling;
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+    if (!isOpen) { answer.classList.add('open'); el.classList.add('open'); }
+  }
+
+  // TYPING ANIMATION
+  const heroTitle = document.getElementById('hero-title');
+  const lines = ['DOMINATE', 'EVERY MATCH'];
+  let lineIdx = 0, charIdx = 0, fullText = '';
+  function type() {
+    const current = lines[lineIdx];
+    fullText = current.substring(0, charIdx + 1);
+    charIdx++;
+    if (lineIdx === 0) heroTitle.innerHTML = fullText + '<span class="typing-cursor"></span>';
+    else heroTitle.innerHTML = lines[0] + '<br>' + fullText + '<span class="typing-cursor"></span>';
+    if (charIdx <= current.length) {
+      setTimeout(type, 80);
+    } else if (lineIdx < lines.length - 1) {
+      setTimeout(() => { lineIdx++; charIdx = 0; type(); }, 400);
+    } else {
+      heroTitle.innerHTML = lines[0] + '<br>' + lines[1] + '<span class="typing-cursor"></span>';
+    }
+  }
+  type();
+
+  // SNOW
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resizeSnow();
+  window.addEventListener('resize', () => { resizeSnow(); if(typeof resizeStars==='function') resizeStars(); if(typeof resizeSpk==='function') resizeSpk(); });
+  let flakes = [];
+  for (let i = 0; i < 350; i++) flakes.push({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight, r: Math.random()*3.5+1, speed: Math.random()*1.2+0.4, drift: Math.random()*0.6-0.3, opacity: Math.random()*0.6+0.3 });
+  function drawSnow() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    flakes.forEach(f => {
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${window._themeGlow||'255,255,255'},${f.opacity})`; ctx.fill();
+      f.y+=f.speed; f.x+=f.drift;
+      if(f.y>canvas.height){f.y=-5;f.x=Math.random()*canvas.width;}
+      if(f.x>canvas.width)f.x=0; if(f.x<0)f.x=canvas.width;
+    });
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  // SHOOTING STARS + STATIC STARS
+  const starCanvas = document.getElementById('stars');
+  const sCtx = starCanvas.getContext('2d');
+  let staticStars = [];
+  function generateStaticStars() {
+    staticStars = [];
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < 180; i++) staticStars.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*2+0.5, opacity: Math.random()*0.6+0.3, speed: Math.random()*0.006+0.002, offset: Math.random()*Math.PI*2 });
+  }
+  function resizeStars() { starCanvas.width=window.innerWidth; starCanvas.height=window.innerHeight; generateStaticStars(); }
+  let shootingStars = [];
+  function spawnStar() { shootingStars.push({ x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight*0.5, len:Math.random()*120+60, speed:Math.random()*10+8, opacity:1, angle:Math.PI/4+(Math.random()*0.3-0.15) }); }
+  setInterval(spawnStar, 1800);
+  function drawStars() {
+    sCtx.clearRect(0,0,starCanvas.width,starCanvas.height);
+    // static twinkling stars
+    staticStars.forEach(s => {
+      const twinkle = s.opacity + Math.sin(Date.now()*s.speed+s.offset)*0.15;
+      sCtx.beginPath(); sCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      sCtx.fillStyle=`rgba(${window._starColour||'255,255,255'},${Math.max(0,Math.min(0.95,twinkle))})`;
+      sCtx.fill();
+    });
+    // shooting stars
+    if(window._shootingStars !== false) {
+      shootingStars = shootingStars.filter(s=>s.opacity>0);
+      shootingStars.forEach(s => {
+        sCtx.save(); sCtx.globalAlpha=s.opacity;
+        const grad=sCtx.createLinearGradient(s.x,s.y,s.x-Math.cos(s.angle)*s.len,s.y-Math.sin(s.angle)*s.len);
+        grad.addColorStop(0,'rgba(255,255,255,0.9)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+        sCtx.strokeStyle=grad; sCtx.lineWidth=1.5;
+        sCtx.beginPath(); sCtx.moveTo(s.x,s.y);
+        sCtx.lineTo(s.x-Math.cos(s.angle)*s.len,s.y-Math.sin(s.angle)*s.len);
+        sCtx.stroke(); sCtx.restore();
+        s.x+=Math.cos(s.angle)*s.speed; s.y+=Math.sin(s.angle)*s.speed; s.opacity-=0.018;
+      });
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // SPARKLES
+  const spkCanvas = document.getElementById('sparkles');
+  const spkCtx = spkCanvas.getContext('2d');
+  function resizeSpk() { spkCanvas.width=window.innerWidth; spkCanvas.height=window.innerHeight; }
+  let sparkleList = [];
+  function spawnSparkle() { if(window._sparklesEnabled===false) return; sparkleList.push({ x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight, size:Math.random()*3+1, opacity:0, growing:true, speed:Math.random()*0.03+0.01 }); }
+  setInterval(spawnSparkle, 300);
+  function drawSparkles() {
+    spkCtx.clearRect(0,0,spkCanvas.width,spkCanvas.height);
+    sparkleList = sparkleList.filter(s=>!(s.opacity<=0&&!s.growing));
+    sparkleList.forEach(s => {
+      spkCtx.save(); spkCtx.globalAlpha=s.opacity;
+      spkCtx.fillStyle=`rgba(255,255,255,${s.opacity})`;
+      spkCtx.beginPath();
+      for(let i=0;i<4;i++){const angle=(i/4)*Math.PI*2,inner=angle+Math.PI/4;if(i===0)spkCtx.moveTo(s.x+Math.cos(angle)*s.size*2.5,s.y+Math.sin(angle)*s.size*2.5);else spkCtx.lineTo(s.x+Math.cos(angle)*s.size*2.5,s.y+Math.sin(angle)*s.size*2.5);spkCtx.lineTo(s.x+Math.cos(inner)*s.size*0.8,s.y+Math.sin(inner)*s.size*0.8);}
+      spkCtx.closePath(); spkCtx.fill(); spkCtx.restore();
+      if(s.growing){s.opacity+=s.speed;if(s.opacity>=0.8)s.growing=false;}else{s.opacity-=s.speed*0.7;}
+    });
+    requestAnimationFrame(drawSparkles);
+  }
+  drawSparkles();
+
+  // CARD TILT
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect=card.getBoundingClientRect();
+      const rotX=((e.clientY-rect.top-rect.height/2)/rect.height)*-8;
+      const rotY=((e.clientX-rect.left-rect.width/2)/rect.width)*8;
+      card.style.transform=`perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-3px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform=''; });
+  });
+
+  // CURSOR TRAIL
+  let lastTrail = 0;
+  document.addEventListener('mousemove', e => {
+    const now = Date.now();
+    if (window._cursorTrail !== false && now - lastTrail > (window._trailInterval || 40)) {
+      lastTrail = now;
+      const t = document.createElement('div');
+      t.className = 'cursor-trail';
+      t.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:6px;height:6px;background:rgba(${window._cursorColour||'255,255,255'},0.5);`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 600);
+    }
+  });
+
+  // CUSTOM CURSOR
+  const dot=document.getElementById('cursorDot');
+  const ring=document.getElementById('cursorRing');
+  let ringX=0,ringY=0,dotX=0,dotY=0;
+  document.addEventListener('mousemove',e=>{dotX=e.clientX;dotY=e.clientY;dot.style.left=dotX+'px';dot.style.top=dotY+'px';});
+  function animateRing(){ringX+=(dotX-ringX)*0.25;ringY+=(dotY-ringY)*0.25;ring.style.left=ringX+'px';ring.style.top=ringY+'px';requestAnimationFrame(animateRing);}
+  animateRing();
+  document.querySelectorAll('a,button,.card,.script-btn,.pay-option').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hovering'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hovering'));
+  });
+</script>
+</body>
+</html>
